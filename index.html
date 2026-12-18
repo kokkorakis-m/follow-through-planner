@@ -79,8 +79,11 @@ a:hover { text-decoration-thickness: 2px; }
 .lede { font-size: 17px; margin: 0; }
 .combo { position: relative; }
 @media (max-width: 760px) {
-  .navlink { order: 2; margin-left: auto; }
-  .search { order: 3; flex-basis: 100%; }
+  .bar { column-gap: 16px; }
+  .brand { flex-basis: 100%; }
+  .navlink { order: 3; }
+  .nav-more { display: none; }
+  .search { order: 2; flex: 1 1 0; }
 }
 #q { width: 100%; font: inherit; font-size: 17px; min-height: 48px; padding: 10px 14px 10px 44px; border: 1.5px solid var(--line-county); border-radius: 6px; background-color: var(--bg); color: var(--ink); }
 #q::placeholder { color: var(--ink); opacity: 1; font-style: italic; }
@@ -238,7 +241,7 @@ tbody a { font-weight: 600; }
         <ul id="q-list" role="listbox" aria-label="Matching places" hidden></ul>
       </div>
     </form>
-    <a class="navlink" id="nav-about" href="?view=about" data-nav>Methods and data</a>
+    <a class="navlink" id="nav-about" href="?view=about" data-nav>Methods<span class="nav-more"> and data</span></a>
   </div>
   <div class="wrap find" id="lede-row">
     <p class="lede" id="lede">For every census tract and county of the United States, the planner shows the positive stool tests expected if colorectal cancer screening reached 80%, beside the colonoscopists and established liver stiffness measurement (LSM) practices within 25 miles.</p>
