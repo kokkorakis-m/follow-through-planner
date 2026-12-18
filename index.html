@@ -130,7 +130,9 @@ h3 { font: 600 18px/1.3 var(--sans); margin: 22px 0 6px; }
 
 .maphead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
 .maphead label { font-weight: 600; }
-select { max-width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 16px; color: var(--ink); background-color: var(--bg); border: 1.5px solid var(--line-county); border-radius: 6px; }
+select { max-width: 100%; min-height: 44px; padding: 8px 44px 8px 12px; font: inherit; font-size: 16px; color: var(--ink); background-color: var(--bg); border: 1.5px solid var(--line-county); border-radius: 6px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.selwrap { position: relative; display: inline-block; max-width: 100%; }
+.selwrap::after { content: ""; position: absolute; right: 17px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); pointer-events: none; }
 .mapwrap { position: relative; overflow: hidden; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; touch-action: pan-x pan-y; }
 #map { display: block; width: 100%; height: 360px; cursor: pointer; }
 #map.drag { cursor: grabbing; }
@@ -270,7 +272,7 @@ tbody a { font-weight: 600; }
           <h2 id="map-title" class="sr">Map</h2>
           <div class="maphead">
             <label for="measure">Color the map by</label>
-            <select id="measure"></select>
+            <span class="selwrap"><select id="measure"></select></span>
           </div>
           <div id="mapwrap" class="mapwrap">
             <canvas id="map" role="img" aria-label="Map"></canvas>
