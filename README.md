@@ -72,6 +72,7 @@ Each data file is one JSON array with one record per line.
 | lower.no_colonoscopist_tracts, lower.no_colonoscopist_positives, lower.no_colonoscopist_share | Lower-readiness tracts with no Medicare colonoscopist within 25 miles, their expected positive tests, and the share of the total in percent |
 | per_colonoscopist.noncore, per_colonoscopist.large_central | Median, first quartile and third quartile of expected follow-up colonoscopies per colonoscopist within 25 miles over lower-readiness tracts, weighted by adults aged 45 to 74 years, in noncore and in large central metropolitan counties |
 | liver | Residents, in millions, of tracts with both high burden and high liver risk, and the percentages of them with no established LSM practice and with no Medicare colonoscopist within 25 miles |
+| unlisted_counties | Counties on the map without planner data, because none of their census tracts has both a burden index and a readiness value (FIPS code, name, state) |
 
 ## Definitions
 

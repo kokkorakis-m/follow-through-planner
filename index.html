@@ -34,6 +34,7 @@
   --lowb: #e4ebf1;
   --ad: #3a5670;
   --sg: #d9e3ec;
+  --hatch: #8796a5;
   --serif: ui-serif, "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, Cambria, "Noto Serif", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
@@ -44,7 +45,7 @@
     --line-county: #a9bed1; --line-state: #e1ebf3; --line-tract: #0c141c; --mask: rgba(12, 20, 28, 0.74); --hi: #ffffff;
     --b1: #1a3550; --b2: #24598a; --b3: #3f86c4; --b4: #93c8f2;
     --p1: #261f3a; --p2: #3d3062; --p3: #634e97; --p4: #957dc9; --p5: #cbb9ef;
-    --none: #b8704f; --lower: #d98b56; --higher: #5fa2e3; --hbo: #4a4170; --lowb: #1c2834; --ad: #a5bdd3; --sg: #1d2b39;
+    --none: #b8704f; --lower: #d98b56; --higher: #5fa2e3; --hbo: #4a4170; --lowb: #1c2834; --ad: #a5bdd3; --sg: #1d2b39; --hatch: #5d7185;
   }
 }
 :root[data-theme=dark]:not(.printing) {
@@ -54,7 +55,7 @@
   --line-county: #a9bed1; --line-state: #e1ebf3; --line-tract: #0c141c; --mask: rgba(12, 20, 28, 0.74); --hi: #ffffff;
   --b1: #1a3550; --b2: #24598a; --b3: #3f86c4; --b4: #93c8f2;
   --p1: #261f3a; --p2: #3d3062; --p3: #634e97; --p4: #957dc9; --p5: #cbb9ef;
-  --none: #b8704f; --lower: #d98b56; --higher: #5fa2e3; --hbo: #4a4170; --lowb: #1c2834; --ad: #a5bdd3; --sg: #1d2b39;
+  --none: #b8704f; --lower: #d98b56; --higher: #5fa2e3; --hbo: #4a4170; --lowb: #1c2834; --ad: #a5bdd3; --sg: #1d2b39; --hatch: #5d7185;
 }
 :root[data-theme=light], :root.printing { color-scheme: light; }
 * { box-sizing: border-box; min-width: 0; }
@@ -158,6 +159,7 @@ select { max-width: 100%; min-height: 44px; padding: 8px 44px 8px 12px; font: in
 .sw.p1 { background: var(--p1); } .sw.p2 { background: var(--p2); } .sw.p3 { background: var(--p3); } .sw.p4 { background: var(--p4); } .sw.p5 { background: var(--p5); }
 .sw.none { background: var(--none); } .sw.lower { background: var(--lower); } .sw.higher { background: var(--higher); }
 .sw.hbo { background: var(--hbo); } .sw.lowb { background: var(--lowb); } .sw.ad { background: var(--ad); } .sw.sg { background: var(--sg); }
+.sw.nd { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, var(--bg) 1.5px 5px); }
 .map-help { margin: 10px 0 0; font-size: 15px; }
 
 .tablebox { margin-top: 44px; }
@@ -792,7 +794,7 @@ tbody a { font-weight: 600; }
     MAP.fills = null;
     if (G && HAS_P2D) {
       const groups = new Map();
-      MAP.cls.forEach((c, f) => { if (c !== 'nd') { (groups.get(c) || groups.set(c, []).get(c)).push(f); } });
+      MAP.cls.forEach((c, f) => { (groups.get(c) || groups.set(c, []).get(c)).push(f); });
       MAP.fills = new Map([...groups].map(([c, feats]) => [c, ringsPath(G, feats)]));
     }
     draw();
@@ -880,7 +882,20 @@ tbody a { font-weight: 600; }
     const d = MAP.dpr;
     ctx.setTransform(d * t.s, 0, 0, d * t.s, d * t.x, d * t.y);
     const px = 1 / t.s;
-    for (const [c, p] of MAP.fills) { ctx.fillStyle = v('--' + c); ctx.fill(p, 'evenodd'); }
+    for (const [c, p] of MAP.fills) {
+      if (c === 'nd') {
+        // places without data: a light hatch at a constant screen size, as in the legend
+        const pat = hatch(ctx, v('--hatch'));
+        if (!pat) { continue; }
+        if (pat.setTransform && typeof DOMMatrix === 'function') {
+          pat.setTransform(new DOMMatrix([1 / (d * t.s), 0, 0, 1 / (d * t.s), -t.x / t.s, -t.y / t.s]));
+        }
+        ctx.fillStyle = pat;
+      } else {
+        ctx.fillStyle = v('--' + c);
+      }
+      ctx.fill(p, 'evenodd');
+    }
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     const z = Math.max(1, t.s / MAP.home.s);
@@ -907,6 +922,30 @@ tbody a { font-weight: 600; }
     ctx.stroke(MAP.meshes.outer);
     if (MAP.mask) { ctx.fillStyle = v('--mask'); ctx.fill(MAP.mask, 'evenodd'); }
   }
+  const HATCH = { key: '', pat: null };
+  function hatch(ctx, color) {
+    const d = MAP.dpr;
+    const key = color + '|' + d;
+    if (HATCH.key === key && HATCH.pat) { return HATCH.pat; }
+    const size = Math.round(6 * d);
+    const off = document.createElement('canvas');
+    off.width = size;
+    off.height = size;
+    let o = null;
+    try { o = off.getContext('2d'); } catch (err) { o = null; }
+    if (!o) { return null; }
+    o.strokeStyle = color;
+    o.lineWidth = Math.max(1, 1.2 * d);
+    o.beginPath();
+    o.moveTo(-1, size + 1); o.lineTo(size + 1, -1);
+    o.moveTo(-1, 1); o.lineTo(1, -1);
+    o.moveTo(size - 1, size + 1); o.lineTo(size + 1, size - 1);
+    o.stroke();
+    HATCH.key = key;
+    HATCH.pat = ctx.createPattern(off, 'repeat');
+    return HATCH.pat;
+  }
+  const unlistedOf = (id) => ((S.summary && S.summary.unlisted_counties) || []).find((u) => u.c === id) || null;
   function toMap(ev) {
     const r = $('map').getBoundingClientRect();
     const t = MAP.t;
@@ -918,10 +957,13 @@ tbody a { font-weight: 600; }
     const m = M[MAP.measure];
     if (MAP.level === 'county') {
       const c = S.byFips[id];
-      return c ? [c.n + ', ' + stName(c.st), m.say(c)] : ['No data for this county', ''];
+      if (c) { return [c.n + ', ' + stName(c.st), m.say(c)]; }
+      const u = unlistedOf(id);
+      return [u ? u.n + ', ' + stName(u.st) : 'County ' + id, 'No estimate: no census tract with both a burden index and a readiness value'];
     }
     const c = S.byFips[countyOf(id)];
-    const head = 'Tract ' + tractName(id) + (c ? ', ' + c.n : '');
+    const u = c ? null : unlistedOf(countyOf(id));
+    const head = 'Tract ' + tractName(id) + (c ? ', ' + c.n : u ? ', ' + u.n : '');
     if (!rec) { return [head, 'No residents or no estimate']; }
     const line = m.level === 'county' ? (c ? m.say(c) : '') : m.say(rec);
     return [head, line, n0(rec.e) + ' expected positive tests'];
@@ -1070,9 +1112,10 @@ tbody a { font-weight: 600; }
       said.push(label + ': ' + plural(n, scope.one, scope.many));
     }
     if (scope.empty) {
-      const li = el('li');
-      li.append(el('span', 'sw'), el('span', '', 'No residents or no estimate'));
+      const li = el('li', scope.empty.length > 26 ? 'wide' : '');
+      li.append(el('span', 'sw nd'), el('span', '', scope.empty));
       ul.appendChild(li);
+      said.push(scope.empty);
     }
     $('map').setAttribute('aria-label', 'Map of ' + scope.what + ', colored by ' + m.title.toLowerCase() + '. ' +
       said.join('; ') + '. The table below lists the same places.');
@@ -1387,11 +1430,20 @@ tbody a { font-weight: 600; }
       layout(false);
       mapMessage('The map could not be loaded. The table below lists every state.');
     }
-    legend(key, { records: S.list, one: 'county', many: 'counties', what: 'the ' + n0(nC) + ' counties of the United States',
-      empty: !!S.nation && S.nation.ids.some((id) => !S.byFips[id]),
-      help: pointerFine() ? 'Select a county to see its census tracts, or use the search above or the table of states below.'
-        : 'Tap a state to open it, or use the search above or the table of states below.' });
+    legend(key, nationScope());
     setTable('states', stateRows(), 'States', TABLES.states.note, TABLES.states.file);
+  }
+  // the national legend names the counties drawn without a value (hatched), so they can be found on the map
+  function nationScope() {
+    const missing = S.nation ? S.nation.ids.filter((id) => !S.byFips[id]) : [];
+    const named = missing.map(unlistedOf).filter(Boolean);
+    const empty = !missing.length ? ''
+      : named.length === missing.length && missing.length <= 2
+        ? 'No estimate: ' + named.map((u) => u.n + ', ' + stName(u.st)).join('; ')
+        : 'No estimate (' + plural(missing.length, 'county', 'counties') + ')';
+    return { records: S.list, one: 'county', many: 'counties', what: 'the ' + n0(S.list.length) + ' counties of the United States', empty,
+      help: pointerFine() ? 'Select a county to see its census tracts, or use the search above or the table of states below.'
+        : 'Tap a state to open it, or use the search above or the table of states below.' };
   }
   function oneMeasure(st) {
     return 'PLACES 2025 reports only the screening measure in ' + stName(st) + ', so the burden index rests on screening alone and liver risk is not available.';
@@ -1478,7 +1530,8 @@ tbody a { font-weight: 600; }
     const scope = m.level === 'tract'
       ? { records: T.list, one: 'tract', many: 'tracts', what: 'the ' + n0(T.list.length) + ' census tracts of ' + stName(st) }
       : { records: S.byState[st], one: 'county', many: 'counties', what: 'the census tracts of ' + stName(st) + ', each colored by its county' };
-    scope.empty = !!G && G.ids.some((id) => !T.byId.has(id));
+    const nd = G ? G.ids.filter((id) => !T.byId.has(id)).length : 0;
+    scope.empty = nd ? 'No residents or no estimate (' + plural(nd, 'tract', 'tracts') + ')' : '';
     scope.help = co ? 'Select a tract to find it in the table below, or a tract outside the county to open that county.'
       : 'Select a census tract to open its county.';
     legend(key, scope);
@@ -1710,10 +1763,7 @@ tbody a { font-weight: 600; }
       const key = S.pick;
       if (S.r.view === 'nation') {
         setMeasure(key);
-        legend(key, { records: S.list, one: 'county', many: 'counties', what: 'the ' + n0(S.list.length) + ' counties of the United States',
-          empty: !!S.nation && S.nation.ids.some((id) => !S.byFips[id]),
-          help: pointerFine() ? 'Select a county to see its census tracts, or use the search above or the table of states below.'
-            : 'Tap a state to open it, or use the search above or the table of states below.' });
+        legend(key, nationScope());
       } else {
         Promise.all([S.tracts[S.r.st], S.geo[S.r.st]]).then(([T, G]) => { if (T) { placeMap(S.r.st, T, G, S.r.co, true); } });
       }
