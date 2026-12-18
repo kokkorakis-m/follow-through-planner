@@ -1,0 +1,40 @@
+{
+ "built": "December 17, 2026",
+ "counties": 3143,
+ "tracts": 83282,
+ "workforce_constrained_counties": 2518,
+ "positivity": {
+  "base": 7.4,
+  "low": 5.0,
+  "high": 14.6
+ },
+ "lower": {
+  "tracts": 14637,
+  "residents_million": 50.0,
+  "positives": 236800,
+  "range": [
+   160000,
+   467300
+  ],
+  "no_colonoscopist_tracts": 2435,
+  "no_colonoscopist_positives": 35800,
+  "no_colonoscopist_share": 15.1
+ },
+ "per_colonoscopist": {
+  "noncore": [
+   108,
+   70,
+   194
+  ],
+  "large_central": [
+   56,
+   44,
+   66
+  ]
+ },
+ "liver": {
+  "residents_million": 115.1,
+  "no_lsm": 29.6,
+  "no_colonoscopist": 6.9
+ }
+}
