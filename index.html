@@ -487,7 +487,7 @@ tbody a { font-weight: 600; }
       of: tractGroup,
       say: (t) => ({ lower: 'Lower-readiness tract', higher: 'Higher-readiness tract',
         hbo: 'High-burden tract, county supply stable or growing', lowb: 'Low-burden tract' })[tractGroup(t)],
-      help: 'Lower-readiness and higher-readiness tracts are the high-burden tracts of workforce-constrained counties. Other high-burden tracts lie in counties with stable or growing gastroenterologist supply.'
+      help: 'Lower-readiness and higher-readiness tracts are the high-burden tracts of counties with absent or declining gastroenterologist supply, split by digital readiness (household internet and computer access, poverty, disability, age, and education). Other high-burden tracts lie in counties with stable or growing supply.'
     },
     screening: {
       level: 'tract', option: 'Adults not up to date with screening',
@@ -1346,24 +1346,28 @@ tbody a { font-weight: 600; }
     const nC = S.list.length;
     const nT = S.list.reduce((t, c) => t + c.t, 0);
     const nAD = S.list.filter((c) => c.ad).length;
-    $('context').textContent = n0(nC) + ' counties and ' + n0(nT) + ' census tracts in the 50 states and the District of Columbia; ' +
-      n0(nAD) + ' counties have absent or declining gastroenterologist supply (workforce-constrained counties).';
+    $('context').textContent = n0(nC) + ' counties and ' + n0(nT) + ' census tracts in the 50 states and the District of Columbia. ' +
+      'High-burden tracts score above the national average on a burden index of five measures: overdue colorectal cancer screening, ' +
+      'obesity, diabetes, smoking, and physical inactivity. In ' + n0(nAD) + ' counties, gastroenterologist supply is absent or ' +
+      'declining (workforce-constrained counties).';
     notes([]);
     const sm = S.summary;
     if (sm) {
       const L = sm.lower; const P = sm.per_colonoscopist; const V = sm.liver;
       figures([
         { v: n0(L.positives), l: 'expected positive tests in lower-readiness tracts',
-          d: 'If mailed FIT brought every lower-readiness tract to 80% screening (range ' + n0(L.range[0]) + ' to ' + n0(L.range[1]) +
-            ' across program inputs).' },
-        { pair: [[n0(P.noncore[0]), 'noncore counties'], [n0(P.large_central[0]), 'large central metropolitan counties']],
+          d: 'If one round of mailed stool tests (FIT) brought every lower-readiness tract to 80% screening; range ' + n0(L.range[0]) +
+            ' to ' + n0(L.range[1]) + '. Lower-readiness tracts are high-burden tracts with lower digital readiness in workforce-constrained counties.' },
+        { pair: [[n0(P.noncore[0]), 'noncore counties, the most rural'], [n0(P.large_central[0]), 'large central metropolitan counties']],
           l: 'median expected follow-up colonoscopies per colonoscopist within 25 miles',
-          d: 'Lower-readiness tracts, weighted by adults aged 45 to 74 years; interquartile ranges ' + n0(P.noncore[1]) + ' to ' +
-            n0(P.noncore[2]) + ' (noncore) and ' + n0(P.large_central[1]) + ' to ' + n0(P.large_central[2]) + ' (large central metropolitan).' },
+          d: 'In lower-readiness tracts; each positive test calls for a follow-up colonoscopy. Interquartile ranges ' + n0(P.noncore[1]) +
+            ' to ' + n0(P.noncore[2]) + ' and ' + n0(P.large_central[1]) + ' to ' + n0(P.large_central[2]) + '.' },
         { v: n0(L.no_colonoscopist_tracts), l: 'lower-readiness tracts with no Medicare colonoscopist within 25 miles',
-          d: 'These tracts would yield ' + n0(L.no_colonoscopist_positives) + ' expected positive tests (' + n1(L.no_colonoscopist_share) + '%).' },
-        { v: n1(V.no_lsm) + '%', l: 'of the ' + n1(V.residents_million) + ' million residents of tracts with both high burden and high liver risk had no established LSM practice within 25 miles',
-          d: 'Compared with ' + n1(V.no_colonoscopist) + '% without a Medicare colonoscopist within 25 miles.' }
+          d: 'Together they would yield ' + n0(L.no_colonoscopist_positives) + ' expected positive tests, ' + n1(L.no_colonoscopist_share) +
+            '% of the ' + n0(L.positives) + '.' },
+        { pair: [[n1(V.no_lsm) + '%', 'no established LSM practice within 25 miles'], [n1(V.no_colonoscopist) + '%', 'no Medicare colonoscopist within 25 miles']],
+          l: 'of the ' + n1(V.residents_million) + ' million residents of high-burden tracts with high liver risk',
+          d: 'High liver risk means diabetes and obesity above the national average.' }
       ]);
     } else {
       figures([]);
@@ -1407,10 +1411,10 @@ tbody a { font-weight: 600; }
     const res = (arr) => arr.reduce((t, c) => t + c.p, 0);
     figures([
       { v: n0(sum('s')), l: 'adults aged 45 to 74 years to screen to reach 80%', d: 'Of ' + n0(sum('a')) + ' adults aged 45 to 74 years.' },
-      { v: n0(sum('e')), l: 'expected positive tests', d: 'One round of mailed FIT at 7.4% positivity; each positive test calls for a follow-up colonoscopy.' },
+      { v: n0(sum('e')), l: 'expected positive tests', d: 'One round of mailed stool tests (FIT) at 7.4% positivity; each positive test calls for a follow-up colonoscopy.' },
       { v: n0(noC.length) + ' of ' + n0(list.length), l: 'counties with no Medicare colonoscopist within 25 miles',
         d: noC.length ? n0(res(noC)) + ' residents.' : 'Every county has a Medicare colonoscopist within 25 miles.' },
-      { v: n0(noL.length) + ' of ' + n0(list.length), l: 'counties with no established LSM practice within 25 miles',
+      { v: n0(noL.length) + ' of ' + n0(list.length), l: 'counties with no established liver stiffness measurement (LSM) practice within 25 miles',
         d: noL.length ? n0(res(noL)) + ' residents.' : 'Every county has an established LSM practice within 25 miles.' }
     ]);
     placeMap(st, T, G, '');
@@ -1440,10 +1444,10 @@ tbody a { font-weight: 600; }
           : n0(c.f25) + ' expected follow-up colonoscopies within 25 miles divided by ' + plural(c.c25, 'Medicare colonoscopist', 'Medicare colonoscopists') + ' within 25 miles.' },
       { v: n0(c.c25), warn: c.c25 === 0, l: 'Medicare colonoscopists within 25 miles',
         d: c.c25 === 0 ? 'Nearest county with a colonoscopist: ' + plural(c.mc, 'mile', 'miles') + ' away, between county internal points.'
-          : 'Clinicians with a reported 2024 Medicare fee-for-service colonoscopy row, in the county or a county within 25 miles.' },
-      { v: n0(c.l25), warn: c.l25 === 0, l: 'established LSM practices within 25 miles',
+          : 'Clinicians with reported 2024 Medicare fee-for-service colonoscopy services, in the county or a county within 25 miles.' },
+      { v: n0(c.l25), warn: c.l25 === 0, l: 'established liver stiffness measurement (LSM) practices within 25 miles',
         d: c.l25 === 0 ? 'Nearest county with an established LSM practice: ' + plural(c.ml, 'mile', 'miles') + ' away, between county internal points.'
-          : 'Clinicians with a reported 2024 Medicare fee-for-service LSM row, in the county or a county within 25 miles.' }
+          : 'Clinicians with reported 2024 Medicare fee-for-service LSM services, in the county or a county within 25 miles.' }
     ]);
     placeMap(st, T, G, c.c);
     const rows = T.byCounty[c.c] || [];
