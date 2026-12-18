@@ -123,6 +123,10 @@ h3 { font: 600 18px/1.3 var(--sans); margin: 22px 0 6px; }
 .fig .v.warn { color: var(--warn); }
 .fig .l { display: block; margin-top: 6px; font-weight: 600; line-height: 1.35; }
 .fig .d { display: block; margin-top: 4px; font-size: 15px; line-height: 1.45; }
+.fig .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+.fig .one { display: block; }
+.fig .s { display: block; margin-top: 4px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.fig .pair + .l { margin-top: 10px; }
 
 .maphead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
 .maphead label { font-weight: 600; }
@@ -1081,7 +1085,18 @@ tbody a { font-weight: 600; }
     ul.replaceChildren();
     for (const f of list) {
       const li = el('li', 'fig');
-      li.append(el('span', 'v' + (f.warn ? ' warn' : ''), f.v), el('span', 'l', f.l));
+      if (f.pair) {
+        // two values side by side, each named underneath, sharing one label
+        const row = el('span', 'pair');
+        for (const [v, s] of f.pair) {
+          const one = el('span', 'one');
+          one.append(el('span', 'v', v), el('span', 's', s));
+          row.appendChild(one);
+        }
+        li.append(row, el('span', 'l', f.l));
+      } else {
+        li.append(el('span', 'v' + (f.warn ? ' warn' : ''), f.v), el('span', 'l', f.l));
+      }
       if (f.d) { li.appendChild(el('span', 'd', f.d)); }
       ul.appendChild(li);
     }
@@ -1341,9 +1356,10 @@ tbody a { font-weight: 600; }
         { v: n0(L.positives), l: 'expected positive tests in lower-readiness tracts',
           d: 'If mailed FIT brought every lower-readiness tract to 80% screening (range ' + n0(L.range[0]) + ' to ' + n0(L.range[1]) +
             ' across program inputs).' },
-        { v: n0(P.noncore[0]) + ' vs ' + n0(P.large_central[0]), l: 'expected follow-up colonoscopies per colonoscopist within 25 miles',
-          d: 'Medians in noncore and in large central metropolitan counties, weighted by adults aged 45 to 74 years in lower-readiness tracts (interquartile ranges ' +
-            n0(P.noncore[1]) + ' to ' + n0(P.noncore[2]) + ' and ' + n0(P.large_central[1]) + ' to ' + n0(P.large_central[2]) + ').' },
+        { pair: [[n0(P.noncore[0]), 'noncore counties'], [n0(P.large_central[0]), 'large central metropolitan counties']],
+          l: 'median expected follow-up colonoscopies per colonoscopist within 25 miles',
+          d: 'Lower-readiness tracts, weighted by adults aged 45 to 74 years; interquartile ranges ' + n0(P.noncore[1]) + ' to ' +
+            n0(P.noncore[2]) + ' (noncore) and ' + n0(P.large_central[1]) + ' to ' + n0(P.large_central[2]) + ' (large central metropolitan).' },
         { v: n0(L.no_colonoscopist_tracts), l: 'lower-readiness tracts with no Medicare colonoscopist within 25 miles',
           d: 'These tracts would yield ' + n0(L.no_colonoscopist_positives) + ' expected positive tests (' + n1(L.no_colonoscopist_share) + '%).' },
         { v: n1(V.no_lsm) + '%', l: 'of the ' + n1(V.residents_million) + ' million residents of tracts with both high burden and high liver risk had no established LSM practice within 25 miles',
