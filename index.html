@@ -959,12 +959,12 @@ tbody a { font-weight: 600; }
       const c = S.byFips[id];
       if (c) { return [c.n + ', ' + stName(c.st), m.say(c)]; }
       const u = unlistedOf(id);
-      return [u ? u.n + ', ' + stName(u.st) : 'County ' + id, 'No estimate: no census tract with both a burden index and a readiness value'];
+      return [u ? u.n + ', ' + stName(u.st) : 'County ' + id, 'No data: no estimate for its census tracts'];
     }
     const c = S.byFips[countyOf(id)];
     const u = c ? null : unlistedOf(countyOf(id));
     const head = 'Tract ' + tractName(id) + (c ? ', ' + c.n : u ? ', ' + u.n : '');
-    if (!rec) { return [head, 'No residents or no estimate']; }
+    if (!rec) { return [head, 'No data: no residents or no estimate']; }
     const line = m.level === 'county' ? (c ? m.say(c) : '') : m.say(rec);
     return [head, line, n0(rec.e) + ' expected positive tests'];
   }
@@ -1104,12 +1104,13 @@ tbody a { font-weight: 600; }
     for (const [c, label] of m.classes) {
       const n = counts[c] || 0;
       const li = el('li');
-      const t = el('span', '', label + ' ');
-      t.appendChild(el('span', 'n', '(' + plural(n, scope.one, scope.many) + ')'));
+      const t = el('span', '', label);
+      // counts describe the whole map (the nation or the state); a county view shows the groups alone
+      if (scope.counted) { t.appendChild(el('span', 'n', ' (' + plural(n, scope.one, scope.many) + ')')); }
       if (label.length > 26) { li.className = 'wide'; }
       li.append(el('span', 'sw ' + c), t);
       ul.appendChild(li);
-      said.push(label + ': ' + plural(n, scope.one, scope.many));
+      said.push(scope.counted ? label + ': ' + plural(n, scope.one, scope.many) : label);
     }
     if (scope.empty) {
       const li = el('li', scope.empty.length > 26 ? 'wide' : '');
@@ -1119,8 +1120,7 @@ tbody a { font-weight: 600; }
     }
     $('map').setAttribute('aria-label', 'Map of ' + scope.what + ', colored by ' + m.title.toLowerCase() + '. ' +
       said.join('; ') + '. The table below lists the same places.');
-    const help = [m.help || ''];
-    help.push(scope.help);
+    const help = [scope.lead || '', m.help || '', scope.help || ''];
     $('map-help').textContent = help.filter(Boolean).join(' ');
   }
 
@@ -1439,9 +1439,9 @@ tbody a { font-weight: 600; }
     const named = missing.map(unlistedOf).filter(Boolean);
     const empty = !missing.length ? ''
       : named.length === missing.length && missing.length <= 2
-        ? 'No estimate: ' + named.map((u) => u.n + ', ' + stName(u.st)).join('; ')
-        : 'No estimate (' + plural(missing.length, 'county', 'counties') + ')';
-    return { records: S.list, one: 'county', many: 'counties', what: 'the ' + n0(S.list.length) + ' counties of the United States', empty,
+        ? 'No data: ' + named.map((u) => u.n + ', ' + stName(u.st)).join('; ')
+        : 'No data: ' + plural(missing.length, 'county', 'counties');
+    return { records: S.list, one: 'county', many: 'counties', what: 'the ' + n0(S.list.length) + ' counties of the United States', empty, counted: true,
       help: pointerFine() ? 'Select a county to see its census tracts, or use the search above or the table of states below.'
         : 'Tap a state to open it, or use the search above or the table of states below.' };
   }
@@ -1528,12 +1528,17 @@ tbody a { font-weight: 600; }
     }
     const m = M[key];
     const scope = m.level === 'tract'
-      ? { records: T.list, one: 'tract', many: 'tracts', what: 'the ' + n0(T.list.length) + ' census tracts of ' + stName(st) }
+      ? { records: T.list, one: 'census tract', many: 'census tracts', what: 'the ' + n0(T.list.length) + ' census tracts of ' + stName(st) }
       : { records: S.byState[st], one: 'county', many: 'counties', what: 'the census tracts of ' + stName(st) + ', each colored by its county' };
-    const nd = G ? G.ids.filter((id) => !T.byId.has(id)).length : 0;
-    scope.empty = nd ? 'No residents or no estimate (' + plural(nd, 'tract', 'tracts') + ')' : '';
-    scope.help = co ? 'Select a tract to find it in the table below, or a tract outside the county to open that county.'
-      : 'Select a census tract to open its county.';
+    // a county view shows the groups without statewide counts, and a no-data entry only for the county's own tracts
+    scope.counted = !co;
+    const nd = G ? G.ids.filter((id) => !T.byId.has(id) && (!co || countyOf(id) === co)).length : 0;
+    scope.empty = nd ? 'No data: ' + plural(nd, 'census tract', 'census tracts') + ' without residents or an estimate' : '';
+    const shapes = 'Each shape on the map is a census tract, a small area of about 4,000 residents' +
+      (m.level === 'county' ? ', colored by its county.' : '.');
+    scope.lead = shapes;
+    scope.help = (co ? 'Select a census tract to find it in the table below, or one outside the county to open that county.'
+      : 'Select a census tract to open its county.');
     legend(key, scope);
   }
   function renderAbout() {
