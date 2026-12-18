@@ -1,6 +1,6 @@
 # Follow-Through Planner
 
-The Follow-Through Planner shows, for every county and census tract of the 50 states and the District of Columbia, the positive stool tests expected if colorectal cancer screening reached 80%, beside the colonoscopists and established liver stiffness measurement (LSM) practices within 25 miles. It covers 83,282 census tracts in 3,143 counties. Version 1.0, built December 17, 2026.
+The Follow-Through Planner shows, for every county and census tract of the 50 states and the District of Columbia, the positive stool tests expected if colorectal cancer screening reached 80%, beside the colonoscopists and established liver stiffness measurement (LSM) practices within 25 miles. It covers 83,282 census tracts in 3,143 counties. Version 1.0, built December 18, 2026.
 
 The planner is a static site. `index.html` reads the files below with `fetch` by relative path and draws its maps itself, with no external script, stylesheet or font, and no cookies. To run it locally, serve this folder with any static web server, for example `python3 -m http.server 8000`, and open http://localhost:8000.
 
@@ -102,6 +102,6 @@ Each data file is one JSON array with one record per line.
 
 ## Citation
 
-Follow-Through Planner, version 1.0. Built December 17, 2026. Address of this site. Accessed on the date of use.
+Follow-Through Planner, version 1.0. Built December 18, 2026. Address of this site. Accessed on the date of use.
 
 All values are area-level estimates.

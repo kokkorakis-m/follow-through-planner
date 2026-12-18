@@ -127,7 +127,10 @@ h3 { font: 600 18px/1.3 var(--sans); margin: 22px 0 6px; }
 .fig .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
 .fig .one { display: block; }
 .fig .s { display: block; margin-top: 4px; font-size: 15px; font-weight: 600; line-height: 1.3; }
-.fig .pair + .l { margin-top: 10px; }
+.fig > .l:first-child { margin-top: 0; }
+.fig .l + .pair { margin-top: 8px; }
+.fig .pair + .d { margin-top: 10px; }
+.fig.wide { grid-column: 1 / -1; }
 
 .maphead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
 .maphead label { font-weight: 600; }
@@ -388,7 +391,7 @@ tbody a { font-weight: 600; }
 
 <footer class="foot">
   <div class="wrap">
-    <p>Follow-Through Planner, version 1.0, built December 17, 2026. Data: CDC PLACES 2025 release, American Community Survey 2020 to 2024, Medicare Physician and Other Practitioners 2024, Area Health Resources Files 2010 to 2024, 2023 NCHS urban-rural classification, and Census Bureau boundary files. All values are area-level estimates.</p>
+    <p>Follow-Through Planner, version 1.0, built December 18, 2026. Data: CDC PLACES 2025 release, American Community Survey 2020 to 2024, Medicare Physician and Other Practitioners 2024, Area Health Resources Files 2010 to 2024, 2023 NCHS urban-rural classification, and Census Bureau boundary files. All values are area-level estimates.</p>
     <p><a href="?view=about" data-nav>Methods and data</a> &#183; <a href="?view=about" data-nav data-to="cite-title">Citation</a></p>
   </div>
 </footer>
@@ -507,7 +510,7 @@ tbody a { font-weight: 600; }
   // ------------------------------------------------------------------ state
   const S = {
     list: [], byFips: {}, byState: {}, summary: null, nation: null, tracts: {}, geo: {}, req: 0,
-    r: { view: '', st: '', co: '' }, pick: '', sorts: {}, built: 'December 17, 2026', search: []
+    r: { view: '', st: '', co: '' }, pick: '', sorts: {}, built: 'December 18, 2026', search: []
   };
   const status = (msg) => { $('status').textContent = msg; };
   const announce = (msg) => { $('announce').textContent = ''; $('announce').textContent = msg; };
@@ -1131,14 +1134,16 @@ tbody a { font-weight: 600; }
     for (const f of list) {
       const li = el('li', 'fig');
       if (f.pair) {
-        // two values side by side, each named underneath, sharing one label
+        // the shared label comes first, above both values; each value is then named underneath,
+        // and the pair takes a whole row of the figure grid
+        li.classList.add('wide');
         const row = el('span', 'pair');
         for (const [v, s] of f.pair) {
           const one = el('span', 'one');
           one.append(el('span', 'v', v), el('span', 's', s));
           row.appendChild(one);
         }
-        li.append(row, el('span', 'l', f.l));
+        li.append(el('span', 'l', f.l), row);
       } else {
         li.append(el('span', 'v' + (f.warn ? ' warn' : ''), f.v), el('span', 'l', f.l));
       }
@@ -1403,15 +1408,15 @@ tbody a { font-weight: 600; }
         { v: n0(L.positives), l: 'expected positive tests in lower-readiness tracts',
           d: 'If one round of mailed stool tests (FIT) brought every lower-readiness tract to 80% screening; range ' + n0(L.range[0]) +
             ' to ' + n0(L.range[1]) + '. Lower-readiness tracts are high-burden tracts with lower digital readiness in workforce-constrained counties.' },
-        { pair: [[n0(P.noncore[0]), 'noncore counties, the most rural'], [n0(P.large_central[0]), 'large central metropolitan counties']],
-          l: 'median expected follow-up colonoscopies per colonoscopist within 25 miles',
-          d: 'In lower-readiness tracts; each positive test calls for a follow-up colonoscopy. Interquartile ranges ' + n0(P.noncore[1]) +
-            ' to ' + n0(P.noncore[2]) + ' and ' + n0(P.large_central[1]) + ' to ' + n0(P.large_central[2]) + '.' },
         { v: n0(L.no_colonoscopist_tracts), l: 'lower-readiness tracts with no Medicare colonoscopist within 25 miles',
           d: 'Together they would yield ' + n0(L.no_colonoscopist_positives) + ' expected positive tests, ' + n1(L.no_colonoscopist_share) +
             '% of the ' + n0(L.positives) + '.' },
-        { pair: [[n1(V.no_lsm) + '%', 'no established LSM practice within 25 miles'], [n1(V.no_colonoscopist) + '%', 'no Medicare colonoscopist within 25 miles']],
-          l: 'of the ' + n1(V.residents_million) + ' million residents of high-burden tracts with high liver risk',
+        { pair: [[n0(P.noncore[0]), 'in noncore counties, the most rural'], [n0(P.large_central[0]), 'in large central metropolitan counties']],
+          l: 'Median expected follow-up colonoscopies per colonoscopist within 25 miles, in lower-readiness tracts',
+          d: 'Each positive test calls for a follow-up colonoscopy. Interquartile ranges are ' + n0(P.noncore[1]) + ' to ' + n0(P.noncore[2]) +
+            ' in noncore and ' + n0(P.large_central[1]) + ' to ' + n0(P.large_central[2]) + ' in large central metropolitan counties.' },
+        { pair: [[n1(V.no_lsm) + '%', 'have no established LSM practice within 25 miles'], [n1(V.no_colonoscopist) + '%', 'have no Medicare colonoscopist within 25 miles']],
+          l: 'Of the ' + n1(V.residents_million) + ' million residents of high-burden tracts with high liver risk',
           d: 'High liver risk means diabetes and obesity above the national average.' }
       ]);
     } else {
