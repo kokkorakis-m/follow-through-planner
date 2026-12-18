@@ -1435,12 +1435,9 @@ tbody a { font-weight: 600; }
   }
   // the national legend names the counties drawn without a value (hatched), so they can be found on the map
   function nationScope() {
+    // a county or two without data keep a faint hatch and name themselves on hover, without a legend line
     const missing = S.nation ? S.nation.ids.filter((id) => !S.byFips[id]) : [];
-    const named = missing.map(unlistedOf).filter(Boolean);
-    const empty = !missing.length ? ''
-      : named.length === missing.length && missing.length <= 2
-        ? 'No data: ' + named.map((u) => u.n + ', ' + stName(u.st)).join('; ')
-        : 'No data: ' + plural(missing.length, 'county', 'counties');
+    const empty = missing.length > 2 ? 'No data: ' + plural(missing.length, 'county', 'counties') : '';
     return { records: S.list, one: 'county', many: 'counties', what: 'the ' + n0(S.list.length) + ' counties of the United States', empty, counted: true,
       help: pointerFine() ? 'Select a county to see its census tracts, or use the search above or the table of states below.'
         : 'Tap a state to open it, or use the search above or the table of states below.' };
