@@ -1,0 +1,43 @@
+{
+ "built": "December 25, 2026",
+ "counties": 3143,
+ "tracts": 83282,
+ "positivity": {
+  "base": 8.4,
+  "low": 5.0,
+  "high": 14.6
+ },
+ "positives_million": {
+  "base": 1.5,
+  "low": 0.89,
+  "high": 2.61
+ },
+ "per_colonoscopist": {
+  "below": [
+   110,
+   70,
+   197
+  ],
+  "above": [
+   75,
+   56,
+   111
+  ]
+ },
+ "below": {
+  "residents_million": 117.5,
+  "no_lsm": 43.0,
+  "no_colonoscopist": 9.7
+ },
+ "lower": {
+  "residents_million": 49.9,
+  "share": 14.9
+ },
+ "unlisted_counties": [
+  {
+   "c": "48301",
+   "n": "Loving County",
+   "st": "TX"
+  }
+ ]
+}

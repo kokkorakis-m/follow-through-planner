@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Follow-Through Planner</title>
+<meta name="description" content="For every census tract and county of the United States, the positive stool tests expected if colorectal cancer screening reached 80%, beside the colonoscopists and the clinicians performing liver stiffness measurement within 25 miles.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c2f4d'/%3E%3Cpath d='M10 7h13v4h-8.5v4h7v4h-7v6H10z' fill='%23ffffff'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --ink: #102131;
+  --band: #ecf2f7;
+  --soft: #f4f7fa;
+  --rule: #c7d4df;
+  --link: #0a5687;
+  --warn: #a43a16;
+  --focus: #0a5687;
+  --foot: #0d2a43;
+  --foot-ink: #ffffff;
+  --line-county: #3d566d;
+  --line-state: #1a2f44;
+  --line-tract: #ffffff;
+  --mask: rgba(255, 255, 255, 0.72);
+  --hi: #0b1724;
+  --b1: #d4e5f2; --b2: #92bde0; --b3: #4b8cc4; --b4: #134f85;
+  --p1: #ece6f4; --p2: #cdbfe3; --p3: #a58dcd; --p4: #7759ad; --p5: #4a2d80;
+  --none: #e09a74;
+  --lower: #d37138;
+  --higher: #2b6cb0;
+  --hbo: #cbc2e2;
+  --lowb: #e4ebf1;
+  --bb: #3a5670;
+  --ab: #d9e3ec;
+  --hatch: #8796a5;
+  --serif: ui-serif, "Iowan Old Style", Charter, "Palatino Linotype", Palatino, Georgia, Cambria, "Noto Serif", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]):not(.printing) {
+    --bg: #0c141c; --ink: #e6edf4; --band: #132231; --soft: #101b26; --rule: #2d4052;
+    --link: #8fc6f1; --warn: #ffa07f; --focus: #8fc6f1; --foot: #07101a; --foot-ink: #e6edf4;
+    --line-county: #a9bed1; --line-state: #e1ebf3; --line-tract: #0c141c; --mask: rgba(12, 20, 28, 0.74); --hi: #ffffff;
+    --b1: #1a3550; --b2: #24598a; --b3: #3f86c4; --b4: #93c8f2;
+    --p1: #261f3a; --p2: #3d3062; --p3: #634e97; --p4: #957dc9; --p5: #cbb9ef;
+    --none: #b8704f; --lower: #d98b56; --higher: #5fa2e3; --hbo: #4a4170; --lowb: #1c2834; --bb: #a5bdd3; --ab: #1d2b39; --hatch: #5d7185;
+  }
+}
+:root[data-theme=dark]:not(.printing) {
+  color-scheme: dark;
+  --bg: #0c141c; --ink: #e6edf4; --band: #132231; --soft: #101b26; --rule: #2d4052;
+  --link: #8fc6f1; --warn: #ffa07f; --focus: #8fc6f1; --foot: #07101a; --foot-ink: #e6edf4;
+  --line-county: #a9bed1; --line-state: #e1ebf3; --line-tract: #0c141c; --mask: rgba(12, 20, 28, 0.74); --hi: #ffffff;
+  --b1: #1a3550; --b2: #24598a; --b3: #3f86c4; --b4: #93c8f2;
+  --p1: #261f3a; --p2: #3d3062; --p3: #634e97; --p4: #957dc9; --p5: #cbb9ef;
+  --none: #b8704f; --lower: #d98b56; --higher: #5fa2e3; --hbo: #4a4170; --lowb: #1c2834; --bb: #a5bdd3; --ab: #1d2b39; --hatch: #5d7185;
+}
+:root[data-theme=light], :root.printing { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); overflow-x: clip; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+.skip { position: absolute; left: 12px; top: -64px; z-index: 50; background: var(--bg); color: var(--link); padding: 10px 14px; border: 2px solid var(--focus); border-radius: 6px; font-weight: 600; }
+.skip:focus { top: 12px; }
+
+.mast { background: var(--band); border-bottom: 1px solid var(--rule); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; padding-top: 16px; padding-bottom: 16px; }
+.brand { flex: none; font: 600 clamp(24px, 3vw, 30px)/1.1 var(--serif); color: var(--ink); text-decoration: none; }
+.brand:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.navlink { flex: none; font-weight: 600; }
+.search { flex: 1 1 380px; margin: 0; }
+.find { padding-bottom: 18px; }
+.lede { font-size: 17px; margin: 0; }
+.combo { position: relative; }
+@media (max-width: 760px) {
+  .bar { column-gap: 16px; }
+  .brand { flex-basis: 100%; }
+  .navlink { order: 3; }
+  .nav-more { display: none; }
+  .search { order: 2; flex: 1 1 0; }
+}
+#q { width: 100%; font: inherit; font-size: 17px; min-height: 48px; padding: 10px 14px 10px 44px; border: 1.5px solid var(--line-county); border-radius: 6px; background-color: var(--bg); color: var(--ink); }
+#q::placeholder { color: var(--ink); opacity: 1; font-style: italic; }
+.combo svg { position: absolute; left: 14px; top: 14px; width: 20px; height: 20px; pointer-events: none; fill: none; stroke: var(--ink); stroke-width: 2; }
+#q-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px 0; list-style: none; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 10px 28px rgba(8, 24, 40, 0.18); max-height: min(60vh, 420px); overflow-y: auto; }
+#q-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; cursor: pointer; }
+#q-list li[aria-selected=true] { background: var(--band); box-shadow: inset 3px 0 0 var(--link); }
+#q-list .k { font-size: 14px; white-space: nowrap; }
+#q-list .empty { cursor: default; }
+
+main { display: block; padding: 22px 0 56px; overflow-anchor: none; }
+main:focus { outline: none; }
+main > .wrap { position: relative; }
+.status { margin: 0 0 10px; font-weight: 600; }
+.status.brief { position: absolute; top: -21px; margin: 0; font-size: 14px; line-height: 20px; }
+.status:empty { display: none; }
+.crumbs ol { display: flex; flex-wrap: wrap; list-style: none; margin: 0 0 6px; padding: 0; font-size: 15px; }
+.crumbs li + li::before { content: "\203A"; margin: 0 8px 0 6px; }
+h1 { font: 600 clamp(30px, 4.4vw, 44px)/1.08 var(--serif); margin: 0 0 10px; }
+h1:focus { outline: none; }
+h2 { font: 600 clamp(22px, 2.4vw, 27px)/1.2 var(--serif); margin: 0 0 6px; }
+h3 { font: 600 18px/1.3 var(--sans); margin: 22px 0 6px; }
+.context { margin: 0 0 14px; font-size: 17px; }
+.notes { display: grid; gap: 8px; list-style: none; margin: 0 0 16px; padding: 0; }
+.notes:empty { display: none; }
+.notes li { padding: 10px 14px; border: 1px solid var(--rule); border-radius: 6px; background: var(--soft); }
+
+.grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 40px; margin-top: 8px; background: var(--bg); }
+@media (min-width: 1080px) {
+  .grid { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); grid-template-areas: "map figs"; align-items: start; }
+  .mapbox { grid-area: map; }
+  .figs { grid-area: figs; }
+}
+.fig-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+@media (min-width: 1080px) { .fig-list { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .fig-list { grid-template-columns: minmax(0, 1fr); } }
+.fig { padding: 14px 0 16px; border-bottom: 1px solid var(--rule); }
+.fig .v { display: block; font: 650 clamp(30px, 3.4vw, 40px)/1.05 var(--sans); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.fig .v.warn { color: var(--warn); }
+.fig .l { display: block; margin-top: 6px; font-weight: 600; line-height: 1.35; }
+.fig .d { display: block; margin-top: 4px; font-size: 15px; line-height: 1.45; }
+.fig .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+.fig .one { display: block; }
+.fig .s { display: block; margin-top: 4px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.fig > .l:first-child { margin-top: 0; }
+.fig .l + .pair { margin-top: 8px; }
+.fig .pair + .d { margin-top: 10px; }
+.fig.wide { grid-column: 1 / -1; }
+
+.maphead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+.maphead label { font-weight: 600; }
+select { max-width: 100%; min-height: 44px; padding: 8px 44px 8px 12px; font: inherit; font-size: 16px; color: var(--ink); background-color: var(--bg); border: 1.5px solid var(--line-county); border-radius: 6px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.selwrap { position: relative; display: inline-block; max-width: 100%; }
+.selwrap::after { content: ""; position: absolute; right: 17px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); pointer-events: none; }
+.mapwrap { position: relative; overflow: hidden; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; touch-action: manipulation; }
+#map { display: block; width: 100%; height: 360px; cursor: pointer; }
+#map.drag { cursor: grabbing; }
+#ghost { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 0 0; pointer-events: none; }
+#ghost.soft { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-composite: intersect; }
+#overlay { position: absolute; left: 0; top: 0; width: 100%; height: 360px; pointer-events: none; }
+#overlay path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+#edge { stroke: var(--bg); stroke-width: 6; }
+#sel { stroke: var(--hi); stroke-width: 2.5; }
+#hov { stroke: var(--hi); stroke-width: 2; }
+.tip { position: absolute; z-index: 5; max-width: 300px; padding: 8px 11px; font-size: 14px; line-height: 1.4; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 8px 22px rgba(8, 24, 40, 0.18); pointer-events: none; }
+.tip b { display: block; font-size: 15px; }
+.outs { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+.outs button { min-height: 44px; padding: 0 14px; font: 600 15px/1 var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
+.outs button:hover { background: var(--band); }
+.mapmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: 20px; font-weight: 600; text-align: center; background: var(--bg); }
+.legend { margin-top: 12px; }
+.legend-title { margin: 0 0 8px; font-weight: 600; }
+.legend-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 20px; margin: 0; padding: 0; list-style: none; }
+.legend-list li { display: flex; align-items: center; gap: 8px; font-size: 15px; line-height: 1.35; }
+@media (min-width: 700px) { .legend-list li.wide { grid-column: span 2; } }
+.legend-list.stack { grid-template-columns: minmax(0, 1fr); }
+.legend-list.stack li.wide { grid-column: auto; }
+.legend-list .n { font-variant-numeric: tabular-nums; }
+.sw { flex: none; width: 18px; height: 18px; border: 1px solid var(--rule); border-radius: 3px; background: var(--bg); }
+.sw.b1 { background: var(--b1); } .sw.b2 { background: var(--b2); } .sw.b3 { background: var(--b3); } .sw.b4 { background: var(--b4); }
+.sw.p1 { background: var(--p1); } .sw.p2 { background: var(--p2); } .sw.p3 { background: var(--p3); } .sw.p4 { background: var(--p4); } .sw.p5 { background: var(--p5); }
+.sw.none { background: var(--none); } .sw.lower { background: var(--lower); } .sw.higher { background: var(--higher); }
+.sw.hbo { background: var(--hbo); } .sw.lowb { background: var(--lowb); } .sw.bb { background: var(--bb); } .sw.ab { background: var(--ab); }
+.sw.nd { background: repeating-linear-gradient(135deg, var(--hatch) 0 1.5px, var(--bg) 1.5px 5px); }
+.map-help { margin: 10px 0 0; font-size: 15px; }
+
+.tablebox { margin-top: 44px; }
+.tblhead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; margin-bottom: 12px; }
+.note { margin: 0; }
+.tblhead > div:first-child { flex: 1 1 420px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { min-height: 44px; padding: 10px 16px; font: 600 15px/1.2 var(--sans); color: var(--link); background: var(--bg); border: 1.5px solid var(--link); border-radius: 6px; cursor: pointer; }
+.btn:hover { background: var(--band); }
+.btn.more { margin-top: 14px; }
+.done { margin: 0 0 10px; }
+.done:empty { display: none; }
+.scroll { overflow-x: auto; border-top: 2px solid var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+th { padding: 0; font-weight: 600; vertical-align: bottom; }
+th button { display: block; width: 100%; max-width: 12em; min-height: 44px; padding: 10px 12px; font: inherit; line-height: 1.3; color: inherit; text-align: inherit; background: none; border: 0; cursor: pointer; }
+th.n button { margin-left: auto; text-align: right; }
+th:first-child button { padding-left: 0; }
+th:last-child button { padding-right: 0; }
+td { padding: 9px 12px; }
+td:first-child { padding-left: 0; }
+td:last-child { padding-right: 0; }
+td.n { text-align: right; white-space: nowrap; }
+td.warn { color: var(--warn); font-weight: 600; }
+.arrow { display: inline-block; min-width: 1em; }
+tr.hit td { background: var(--band); }
+tbody a { font-weight: 600; }
+
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 48px; }
+@media (min-width: 980px) { .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.about .intro { font-size: 17px; }
+.about h2 { margin-top: 30px; }
+.defs { margin: 10px 0 0; columns: 2 380px; column-gap: 48px; }
+.defs div { break-inside: avoid; padding-bottom: 14px; }
+.defs dt { font-weight: 700; }
+.defs dd { margin: 2px 0 0; }
+.about ul { padding-left: 1.2em; }
+.about li { margin-bottom: 6px; }
+.cite { padding: 14px 16px; background: var(--soft); border: 1px solid var(--rule); border-radius: 6px; overflow-wrap: anywhere; }
+
+.foot { padding: 28px 0 32px; font-size: 15px; color: var(--foot-ink); background: var(--foot); }
+.foot a { color: var(--foot-ink); }
+.foot p { margin: 0 0 8px; }
+.print-only { display: none; }
+@media (max-width: 600px) {
+  table { font-size: 14px; }
+  th button { max-width: 9em; }
+  .lede, .context { font-size: 16px; }
+  .outs { position: static; justify-content: flex-end; padding: 0 8px 8px; }
+  .fig { padding: 12px 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+@media print {
+  @page { margin: 14mm; }
+  body { font-size: 10.5pt; background: #ffffff; color: #000000; }
+  .skip, .bar .navlink, .search, .find, .maphead, .outs, #ghost, .actions, .btn.more, .map-help, .tip, #overlay, .crumbs, .status, .done { display: none !important; }
+  .mast { background: none; border: 0; }
+  .bar { padding: 0 0 6px; }
+  main { padding-top: 6px; }
+  .print-only { display: block; margin: 0 0 8px; }
+  .grid { display: block; }
+  .mapwrap { border: 0; break-inside: avoid; }
+  .fig-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fig, tr, .legend { break-inside: avoid; }
+  .fig .v { font-size: 22pt; }
+  .tablebox { margin-top: 18px; }
+  .scroll { overflow: visible; }
+  table { font-size: 8.5pt; }
+  thead { display: table-header-group; }
+  th button { max-width: none; min-height: 0; padding: 6px 8px 6px 0; }
+  .foot { color: #000000; background: none; border-top: 1px solid #000000; }
+  .foot a { color: #000000; }
+}
+</style>
+</head>
+<body>
+<a class="skip" id="skip" href="#main">Skip to main content</a>
+<header class="mast">
+  <div class="wrap bar">
+    <a class="brand" id="home" href="./" data-nav>Follow-Through Planner</a>
+    <form id="find" class="search" role="search">
+      <label for="q" class="sr">Find a county or state</label>
+      <div class="combo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg>
+        <input id="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Find a county or state, for example Cook County or Ohio">
+        <ul id="q-list" role="listbox" aria-label="Matching places" hidden></ul>
+      </div>
+    </form>
+    <a class="navlink" id="nav-about" href="?view=about" data-nav>Methods<span class="nav-more"> and data</span></a>
+  </div>
+  <div class="wrap find" id="lede-row">
+    <p class="lede" id="lede">For every census tract and county of the United States, the planner shows the positive stool tests expected if colorectal cancer screening reached 80%, beside the colonoscopists and the clinicians performing liver stiffness measurement (LSM) within 25 miles.</p>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <p class="print-only" id="print-head"></p>
+    <p id="status" class="status brief" role="status" aria-live="polite">Loading the planner</p>
+    <section id="place-view" aria-labelledby="place">
+      <nav id="crumbs" class="crumbs" aria-label="Breadcrumb" hidden><ol id="crumb-list"></ol></nav>
+      <h1 id="place" tabindex="-1">United States</h1>
+      <p id="context" class="context"></p>
+      <ul id="notes" class="notes" aria-label="Notes on this place"></ul>
+      <div id="grid" class="grid">
+        <section id="figs" class="figs" aria-labelledby="figs-title">
+          <h2 id="figs-title" class="sr">Key numbers</h2>
+          <ul id="fig-list" class="fig-list"></ul>
+        </section>
+        <section id="mapbox" class="mapbox" aria-labelledby="map-title">
+          <h2 id="map-title" class="sr">Map</h2>
+          <div class="maphead">
+            <label for="measure">Color the map by</label>
+            <span class="selwrap"><select id="measure"></select></span>
+          </div>
+          <div id="mapwrap" class="mapwrap">
+            <canvas id="map" role="img" aria-label="Map"></canvas>
+            <canvas id="ghost" aria-hidden="true" hidden></canvas>
+            <svg id="overlay" aria-hidden="true" focusable="false"><path id="edge" d=""></path><path id="sel" d=""></path><path id="hov" d=""></path></svg>
+            <div id="tip" class="tip" hidden></div>
+            <div id="outs" class="outs" hidden>
+              <button type="button" id="out-county">Whole county</button>
+              <button type="button" id="out-state">Whole state</button>
+              <button type="button" id="out-nation">Whole country</button>
+            </div>
+            <p id="mapmsg" class="mapmsg" hidden></p>
+          </div>
+          <div id="legend" class="legend">
+            <p id="legend-title" class="legend-title"></p>
+            <ul id="legend-list" class="legend-list"></ul>
+            <p id="map-help" class="map-help"></p>
+          </div>
+        </section>
+      </div>
+      <section id="tablebox" class="tablebox" aria-labelledby="tbl-title">
+        <div class="tblhead">
+          <div>
+            <h2 id="tbl-title">States</h2>
+            <p id="tbl-note" class="note"></p>
+          </div>
+          <div class="actions">
+            <button type="button" id="csv" class="btn">Download CSV</button>
+            <button type="button" id="print" class="btn">Print</button>
+            <button type="button" id="copy" class="btn" hidden>Copy table</button>
+          </div>
+        </div>
+        <p id="done" class="done" role="status" aria-live="polite"></p>
+        <div class="scroll" role="region" aria-labelledby="tbl-title" tabindex="0">
+          <table id="tbl">
+            <caption id="tbl-cap" class="sr"></caption>
+            <thead><tr id="thead"></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <button type="button" id="more" class="btn more" hidden></button>
+      </section>
+    </section>
+
+    <section id="about" class="about" aria-labelledby="about-title" hidden>
+      <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a id="about-home" href="./" data-nav>United States</a></li><li aria-current="page">Methods and data</li></ol></nav>
+      <h1 id="about-title" tabindex="-1">Methods and data</h1>
+      <p class="intro">For every census tract and county of the 50 states and the District of Columbia, the Follow-Through Planner shows the positive stool tests expected if colorectal cancer screening reached 80%, beside the colonoscopists and the clinicians performing liver stiffness measurement (LSM) within 25 miles. Programs and health systems can use it to see where outreach would exceed nearby colonoscopy capacity. The planner uses the definitions of the accompanying article.</p>
+
+      <div class="about-grid">
+        <section aria-labelledby="h-methods">
+          <h2 id="h-methods">Methods</h2>
+          <p>For each tract, the adults aged 45 to 74 years to screen to reach 80% are the adults aged 45 to 74 years times the difference between 80%, the target of a national campaign, and the PLACES share up to date with colorectal cancer screening. Tracts at or above 80% contribute none.</p>
+          <p>Expected positive stool tests are the adults to screen times 8.4%, the positivity of a first round of mailed fecal immunochemical tests (FIT) in health centers. Each positive test calls for a follow-up colonoscopy. The counts are one-time totals for one round in which every adult to screen completes the test, not yearly volumes.</p>
+          <p>Expected follow-up colonoscopies per colonoscopist within 25 miles are the expected positive stool tests of every tract in the counties within 25 miles, divided by the Medicare colonoscopists within 25 miles. National medians are weighted by adults aged 45 to 74 years and include only counties with a colonoscopist within 25 miles.</p>
+        </section>
+        <section aria-labelledby="h-limits">
+          <h2 id="h-limits">Limitations</h2>
+          <p>Medicare fee-for-service files omit Medicare Advantage and other payers, and suppression withholds services with fewer than 11 beneficiaries, so counts of clinicians are lower bounds of capacity. PLACES values are model-based small-area estimates, and the planner describes areas, not individuals.</p>
+          <p>In Kentucky and Pennsylvania, PLACES 2025 reports only the screening measure, so the risk-factor index there rests on screening alone, and the national number of residents in high-risk tracts leaves both states out. A few tracts have a screening estimate but no readiness value; their expected positive stool tests count toward the expected follow-up colonoscopies within 25 miles, but the tracts are not listed. Tracts without residents or without estimates are shown without color.</p>
+        </section>
+      </div>
+
+      <h2>Definitions</h2>
+      <dl class="defs">
+        <div><dt>Risk-factor index</dt><dd>The mean of the z scores of five PLACES 2025 tract measures: adults aged 45 to 75 years not up to date with colorectal cancer screening, obesity, diagnosed diabetes, current smoking, and no leisure-time physical activity. High-risk tracts have an index above the national mean, and low-risk tracts an index at or below it.</dd></div>
+        <div><dt>High-risk and low-risk counties</dt><dd>Counties with at least half of residents in high-risk tracts are high-risk counties, and all others are low-risk counties. By the share of residents in high-risk tracts, the lowest-risk counties have under 25% and the highest-risk counties 75% or more.</dd></div>
+        <div><dt>Benchmark</dt><dd>3 gastroenterologists per 100,000 residents. Counties with fewer in 2024 (Area Health Resources Files) are below the benchmark. As in the article, Connecticut is counted as one unit, and the independent cities of Virginia and two other counties are counted with a neighboring county.</dd></div>
+        <div><dt>Lower-readiness and higher-readiness tracts</dt><dd>Digital readiness is the mean of the z scores of six American Community Survey 2020 to 2024 shares: households without an internet subscription or a computer, and residents in poverty, with a disability, aged 65 years or older, or without a high school diploma. Tracts above the national median are lower-readiness tracts, and all others are higher-readiness tracts. The map divides only the high-risk tracts of counties below the benchmark by digital readiness.</dd></div>
+        <div><dt>Medicare colonoscopists</dt><dd>Clinicians with a reported 2024 Medicare fee-for-service row for any of eight colonoscopy codes.</dd></div>
+        <div><dt>Clinicians performing LSM</dt><dd>Clinicians with a reported 2024 Medicare fee-for-service row for transient elastography, ultrasound elastography, or magnetic resonance elastography. Ultrasound elastography can also be billed for organs other than the liver.</dd></div>
+        <div><dt>Reported services</dt><dd>The Centers for Medicare &amp; Medicaid Services (CMS) withholds rows with fewer than 11 beneficiaries per clinician, code, and site from the public file, a practice called suppression. Reported services are those in rows that CMS reports publicly.</dd></div>
+        <div><dt>Within 25 miles</dt><dd>In the county, or in a county whose Census internal point lies within 25 miles of that county's internal point. Every tract of a county shares the county's capacity within 25 miles, and a colonoscopist counts toward every county within 25 miles.</dd></div>
+        <div><dt>Urban-rural class</dt><dd>The 2023 National Center for Health Statistics (NCHS) classification of counties, from large central metropolitan to noncore, the most rural class.</dd></div>
+      </dl>
+
+      <div class="about-grid">
+        <section aria-labelledby="h-sources">
+          <h2 id="h-sources">Data sources</h2>
+          <ul>
+            <li><a href="https://data.cdc.gov/d/cwsq-ngmh">CDC PLACES, census tract data, 2025 release</a>, modeled from 2023 survey data (screening from 2022)</li>
+            <li><a href="https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/">American Community Survey 2020 to 2024 5-year estimates</a></li>
+            <li><a href="https://data.cms.gov/provider-summary-by-type-of-service/medicare-physician-other-practitioners/medicare-physician-other-practitioners-by-provider-and-service">Medicare Physician and Other Practitioners, by Provider and Service, 2024</a></li>
+            <li><a href="https://data.hrsa.gov/topics/health-workforce/ahrf">Area Health Resources Files, 2024</a>, for the benchmark only</li>
+            <li><a href="https://www.cdc.gov/nchs/data-analysis-tools/urban-rural.html">NCHS urban-rural classification scheme for counties, 2023</a></li>
+            <li><a href="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/">Census 2024 Gazetteer files</a> and <a href="https://www2.census.gov/geo/tiger/GENZ2020/shp/">Census cartographic boundary files</a> (2020 tracts, 2022 counties)</li>
+            <li><a href="https://doi.org/10.1016/j.pmedr.2023.102211">Positivity of a first round of mailed FIT in health centers</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="cite-title">
+          <h2 id="cite-title">Citation</h2>
+          <p class="cite" id="cite"></p>
+          <p><button type="button" id="copy-cite" class="btn">Copy citation</button> <span id="cite-done" role="status" aria-live="polite"></span></p>
+          <p>Data: PLACES 2025 release, American Community Survey 2020 to 2024, Medicare 2024, and Area Health Resources Files 2024.</p>
+        </section>
+      </div>
+
+      <div class="about-grid">
+        <section aria-labelledby="h-files">
+          <h2 id="h-files">Data availability</h2>
+          <p>All values are public area-level estimates. The planner reads <a href="data/counties.json">data/counties.json</a> (one record per county), one file of census tracts per state (for example, <a href="data/tracts_OH.json">data/tracts_OH.json</a>), <a href="data/summary.json">data/summary.json</a> (the national values), and map boundaries in TopoJSON. The <a href="README.md">README</a> describes every field.</p>
+        </section>
+        <section aria-labelledby="h-access">
+          <h2 id="h-access">Accessibility</h2>
+          <p>The planner was built to the Web Content Accessibility Guidelines 2.1, level AA. Each map has a legend with the number of places in each group and a table of the same places, all controls work with a keyboard, map colors remain distinguishable with common color-vision deficiencies, and text contrast is at least 4.5 to 1 in the light and dark themes.</p>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Follow-Through Planner, version 1.0, built December 25, 2026. Data: CDC PLACES 2025 release, American Community Survey 2020 to 2024, Medicare Physician and Other Practitioners 2024, Area Health Resources Files 2024, 2023 NCHS urban-rural classification, and Census Bureau boundary files. All values are area-level estimates.</p>
+    <p><a href="?view=about" data-nav>Methods and data</a> &#183; <a href="?view=about" data-nav data-to="cite-title">Citation</a></p>
+  </div>
+</footer>
+<p id="announce" class="sr" aria-live="polite"></p>
+<noscript><p class="wrap">The planner reads its data files with JavaScript. Turn JavaScript on to use it.</p></noscript>
+
+<script>
+{
+  'use strict';
+  // ── Constants ──
+  const ST_NAME = {
+    AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado',
+    CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii',
+    ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana',
+    ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi',
+    MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+    NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma',
+    OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota',
+    TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
+    WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming'
+  };
+  const NCHS = ['', 'Large central metropolitan', 'Large fringe metropolitan', 'Medium metropolitan',
+    'Small metropolitan', 'Micropolitan', 'Noncore'];
+  const ONE_MEASURE = new Set(['KY', 'PA']);
+  const PAGE = 25;
+  const MINUS = '\u2212';
+  const EMBED = document.querySelector('meta[name="planner-embed"]') !== null;
+  const root = document.documentElement;
+  const $ = (id) => document.getElementById(id);
+
+  // ── Formatting ──
+  const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const n0 = (v) => (v == null ? '' : nf0.format(Math.round(v) + 0));
+  const n1 = (v) => (v == null ? '' : nf1.format(v));
+  const plural = (n, one, many) => n0(n) + ' ' + (Math.round(n) === 1 ? one : many);
+  const big = (v) => (v >= 1e6 ? nf1.format(v / 1e6) + ' million' : n0(v));
+  const stName = (st) => ST_NAME[st] || st;
+  function z2(v) {
+    if (v == null) { return ''; }
+    const r = Math.round(v * 100) / 100;
+    return (r < 0 ? MINUS : '') + Math.abs(r).toFixed(2);
+  }
+  function tractName(g) {
+    const code = g.slice(5);
+    const base = String(parseInt(code.slice(0, 4), 10));
+    const suffix = code.slice(4);
+    return suffix === '00' ? base : base + '.' + suffix;
+  }
+  function size(bytes) { return bytes < 1048576 ? n0(bytes / 1024) + ' KB' : n1(bytes / 1048576) + ' MB'; }
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (text != null) { e.textContent = text; }
+    return e;
+  }
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+  // ── Map measures ──
+  // full: map key and download, short: county table
+  const GROUP = {
+    lower: 'High risk, below the benchmark, lower digital readiness',
+    higher: 'High risk, below the benchmark, higher digital readiness',
+    hbo: 'High risk, at or above the benchmark',
+    lowb: 'Low risk'
+  };
+  const GROUP_SHORT = { lower: 'High risk, lower digital readiness', higher: 'High risk, higher digital readiness',
+    hbo: 'High risk', lowb: 'Low risk' };
+  const tractGroup = (t) => (!t.hr ? 'lowb' : !S.byFips[t.c].bb ? 'hbo' : t.lr ? 'lower' : 'higher');
+  const M = {
+    'per-colonoscopist': {
+      level: 'county', option: 'Follow-up colonoscopies per colonoscopist within 25 miles',
+      title: 'Expected follow-up colonoscopies per colonoscopist within 25 miles',
+      classes: [['none', 'No Medicare colonoscopist within 25 miles'], ['b1', 'Under 50'], ['b2', '50 to 99'],
+        ['b3', '100 to 199'], ['b4', '200 or more']],
+      of: (c) => (c.ld == null ? 'none' : c.ld < 50 ? 'b1' : c.ld < 100 ? 'b2' : c.ld < 200 ? 'b3' : 'b4'),
+      say: (c) => (c.ld == null ? 'No Medicare colonoscopist within 25 miles'
+        : n0(c.ld) + ' expected follow-up colonoscopies per colonoscopist within 25 miles')
+    },
+    lsm: {
+      level: 'county', option: 'Clinicians performing LSM within 25 miles',
+      title: 'Clinicians performing LSM within 25 miles',
+      classes: [['none', 'None within 25 miles'], ['b1', '1 to 2'], ['b2', '3 to 9'], ['b3', '10 to 49'], ['b4', '50 or more']],
+      of: (c) => (c.l25 === 0 ? 'none' : c.l25 < 3 ? 'b1' : c.l25 < 10 ? 'b2' : c.l25 < 50 ? 'b3' : 'b4'),
+      say: (c) => (c.l25 === 0 ? 'No clinician performing LSM within 25 miles'
+        : plural(c.l25, 'clinician performing LSM', 'clinicians performing LSM') + ' within 25 miles')
+    },
+    'risk-share': {
+      level: 'county', option: 'Share of residents in high-risk tracts',
+      title: 'Share of county residents in high-risk tracts',
+      classes: [['p1', 'Under 25% (lowest-risk counties)'], ['p2', '25% to 49%'], ['p3', '50% to 74%'],
+        ['p4', '75% or more (highest-risk counties)']],
+      of: (c) => 'p' + c.hg,
+      say: (c) => n1(c.hs) + '% of residents in high-risk tracts'
+    },
+    density: {
+      level: 'county', option: 'Gastroenterologists per 100,000 residents',
+      title: 'Gastroenterologists per 100,000 residents, 2024',
+      classes: [['bb', 'Fewer than 3 (below the benchmark)'], ['ab', '3 or more (at or above the benchmark)']],
+      of: (c) => (c.bb ? 'bb' : 'ab'),
+      say: (c) => (c.bb ? 'Fewer than 3' : '3 or more') + ' gastroenterologists per 100,000 residents'
+    },
+    'tract-group': {
+      level: 'tract', stack: true, option: 'Risk, gastroenterologists per 100,000 residents, and digital readiness',
+      title: 'Risk, gastroenterologists per 100,000 residents, and digital readiness of census tracts',
+      classes: ['lower', 'higher', 'hbo', 'lowb'].map((g) => [g, GROUP[g]]),
+      of: tractGroup,
+      say: (t) => GROUP[tractGroup(t)],
+      help: 'High risk means above the national mean on an index of overdue colorectal cancer screening, obesity, diabetes, smoking, and physical inactivity. Counties below the benchmark have fewer than 3 gastroenterologists per 100,000 residents. Digital readiness, shown only for the high-risk tracts of those counties, combines internet and computer access, poverty, disability, age, and education.'
+    },
+    screening: {
+      level: 'tract', option: 'Adults not up to date with colorectal cancer screening',
+      title: 'Adults aged 45 to 75 years not up to date with colorectal cancer screening',
+      classes: [['p1', 'Under 30%'], ['p2', '30% to 34.9%'], ['p3', '35% to 39.9%'], ['p4', '40% to 44.9%'], ['p5', '45% or more']],
+      of: (t) => (t.nu < 30 ? 'p1' : t.nu < 35 ? 'p2' : t.nu < 40 ? 'p3' : t.nu < 45 ? 'p4' : 'p5'),
+      say: (t) => n1(t.nu) + '% not up to date with colorectal cancer screening'
+    }
+  };
+  const COUNTY_MEASURES = ['per-colonoscopist', 'lsm', 'risk-share', 'density'];
+  const TRACT_MEASURES = ['tract-group', 'screening'];
+
+  // ── State ──
+  const S = {
+    list: [], byFips: {}, byState: {}, summary: null, nation: null, tracts: {}, geo: {}, req: 0,
+    r: { view: '', st: '', co: '' }, pick: '', sorts: {}, built: 'December 25, 2026', search: []
+  };
+  const status = (msg) => { $('status').textContent = msg; $('status').classList.toggle('brief', /^Loading/.test(msg)); };
+  const announce = (msg) => { $('announce').textContent = ''; $('announce').textContent = msg; };
+  const pointerFine = () => !(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function measureFor(view) {
+    if (S.pick && (view !== 'nation' || M[S.pick].level === 'county')) { return S.pick; }
+    return view === 'nation' ? 'per-colonoscopist' : 'tract-group';
+  }
+
+  // ── Data ──
+  async function getJSON(path, onBytes) {
+    const res = await fetch(path);
+    if (!res.ok) { throw new Error('HTTP ' + res.status); }
+    if (!onBytes || !res.body || !res.body.getReader) { return res.json(); }
+    const reader = res.body.getReader();
+    const parts = [];
+    let got = 0;
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done) { break; }
+      parts.push(chunk.value);
+      got += chunk.value.length;
+      onBytes(chunk.value.length);
+    }
+    const all = new Uint8Array(got);
+    let at = 0;
+    for (const p of parts) { all.set(p, at); at += p.length; }
+    return JSON.parse(new TextDecoder().decode(all));
+  }
+  function cached(store, key, make) {
+    if (!store[key]) {
+      store[key] = make();
+      store[key].catch(() => { delete store[key]; });
+    }
+    return store[key];
+  }
+  function loadState(st, onBytes) {
+    const tracts = cached(S.tracts, st, () => getJSON('data/tracts_' + st + '.json', onBytes).then((list) => {
+      const byCounty = {};
+      for (const t of list) { (byCounty[t.c] = byCounty[t.c] || []).push(t); }
+      return { list, byCounty, byId: new Map(list.map((t) => [t.g, t])) };
+    }));
+    const geo = cached(S.geo, st, () => getJSON('geo/tracts_' + st + '.json', onBytes).then((t) => decode(t, 'tracts')));
+    return Promise.all([tracts, geo.catch(() => null)]);
+  }
+
+  // ── TopoJSON ──
+  // Decode arcs to map units (country width = 1,000)
+  let FRAME = null;
+  function decode(topo, name) {
+    const tf = topo.transform;
+    const sx = tf ? tf.scale[0] : 1;
+    const sy = tf ? tf.scale[1] : 1;
+    const tx = tf ? tf.translate[0] : 0;
+    const ty = tf ? tf.translate[1] : 0;
+    let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
+    const arcs = topo.arcs.map((arc) => {
+      const a = new Float64Array(arc.length * 2);
+      let x = 0; let y = 0;
+      for (let i = 0; i < arc.length; i += 1) {
+        if (tf) { x += arc[i][0]; y += arc[i][1]; } else { x = arc[i][0]; y = arc[i][1]; }
+        const X = x * sx + tx;
+        const Y = -(y * sy + ty);
+        a[2 * i] = X; a[2 * i + 1] = Y;
+        if (X < x0) { x0 = X; }
+        if (X > x1) { x1 = X; }
+        if (Y < y0) { y0 = Y; }
+        if (Y > y1) { y1 = Y; }
+      }
+      return a;
+    });
+    if (!FRAME) { FRAME = { x: x0, y: y0, k: 1000 / (x1 - x0) }; }
+    const k = FRAME.k;
+    for (const a of arcs) {
+      for (let i = 0; i < a.length; i += 2) { a[i] = (a[i] - FRAME.x) * k; a[i + 1] = (a[i + 1] - FRAME.y) * k; }
+    }
+    const ext = [(x0 - FRAME.x) * k, (y0 - FRAME.y) * k, (x1 - FRAME.x) * k, (y1 - FRAME.y) * k];
+    const geoms = topo.objects[name].geometries;
+    const n = geoms.length;
+    const ids = new Array(n);
+    const polys = new Array(n);
+    const box = new Float64Array(n * 4);
+    const use = new Int32Array(arcs.length * 2).fill(-1);
+    for (let f = 0; f < n; f += 1) {
+      const g = geoms[f];
+      ids[f] = String(g.id);
+      const P = g.type === 'Polygon' ? [g.arcs] : g.type === 'MultiPolygon' ? g.arcs : [];
+      polys[f] = P;
+      let bx0 = Infinity; let by0 = Infinity; let bx1 = -Infinity; let by1 = -Infinity;
+      for (const poly of P) {
+        for (const ring of poly) {
+          for (const ai of ring) {
+            const j = ai < 0 ? ~ai : ai;
+            if (use[2 * j] < 0) { use[2 * j] = f; } else if (use[2 * j] !== f && use[2 * j + 1] < 0) { use[2 * j + 1] = f; }
+            const a = arcs[j];
+            for (let i = 0; i < a.length; i += 2) {
+              if (a[i] < bx0) { bx0 = a[i]; }
+              if (a[i] > bx1) { bx1 = a[i]; }
+              if (a[i + 1] < by0) { by0 = a[i + 1]; }
+              if (a[i + 1] > by1) { by1 = a[i + 1]; }
+            }
+          }
+        }
+      }
+      box[4 * f] = bx0; box[4 * f + 1] = by0; box[4 * f + 2] = bx1; box[4 * f + 3] = by1;
+    }
+    const gx = 48;
+    const cell = (ext[2] - ext[0]) / gx;
+    const gy = Math.max(1, Math.ceil((ext[3] - ext[1]) / cell));
+    const grid = Array.from({ length: gx * gy }, () => []);
+    for (let f = 0; f < n; f += 1) {
+      if (!(box[4 * f] <= box[4 * f + 2])) { continue; }
+      const c0 = clamp(Math.floor((box[4 * f] - ext[0]) / cell), 0, gx - 1);
+      const c1 = clamp(Math.floor((box[4 * f + 2] - ext[0]) / cell), 0, gx - 1);
+      const r0 = clamp(Math.floor((box[4 * f + 1] - ext[1]) / cell), 0, gy - 1);
+      const r1 = clamp(Math.floor((box[4 * f + 3] - ext[1]) / cell), 0, gy - 1);
+      for (let r = r0; r <= r1; r += 1) { for (let c = c0; c <= c1; c += 1) { grid[r * gx + c].push(f); } }
+    }
+    return { ids, idx: new Map(ids.map((id, i) => [id, i])), polys, box, arcs, use, ext, gx, gy, cell, grid };
+  }
+  // Loop over the ring points of a feature
+  function walk(G, f, fn, end) {
+    for (const poly of G.polys[f]) {
+      for (const ring of poly) {
+        let first = true;
+        for (const ai of ring) {
+          const rev = ai < 0;
+          const a = G.arcs[rev ? ~ai : ai];
+          const m = a.length / 2;
+          for (let s = first ? 0 : 1; s < m; s += 1) {
+            const i = rev ? m - 1 - s : s;
+            fn(a[2 * i], a[2 * i + 1], first && s === 0);
+          }
+          first = false;
+        }
+        if (end) { end(); }
+      }
+    }
+  }
+  function inside(G, f, x, y) {
+    let c = false;
+    let px = 0; let py = 0;
+    walk(G, f, (qx, qy, start) => {
+      if (!start && ((qy > y) !== (py > y)) && x < ((px - qx) * (y - qy)) / (py - qy) + qx) { c = !c; }
+      px = qx; py = qy;
+    });
+    return c;
+  }
+  function hitTest(G, x, y) {
+    const cx = Math.floor((x - G.ext[0]) / G.cell);
+    const cy = Math.floor((y - G.ext[1]) / G.cell);
+    if (cx < 0 || cy < 0 || cx >= G.gx || cy >= G.gy) { return -1; }
+    const b = G.box;
+    for (const f of G.grid[cy * G.gx + cx]) {
+      if (x < b[4 * f] || x > b[4 * f + 2] || y < b[4 * f + 1] || y > b[4 * f + 3]) { continue; }
+      if (inside(G, f, x, y)) { return f; }
+    }
+    return -1;
+  }
+  function ringsPath(G, feats) {
+    const p = new Path2D();
+    const A = G.arcs;
+    for (const f of feats) {
+      for (const poly of G.polys[f]) {
+        for (const ring of poly) {
+          let first = true;
+          for (const ai of ring) {
+            if (ai >= 0) {
+              const a = A[ai];
+              if (first) { p.moveTo(a[0], a[1]); }
+              for (let i = 2; i < a.length; i += 2) { p.lineTo(a[i], a[i + 1]); }
+            } else {
+              const a = A[~ai];
+              const L = a.length;
+              if (first) { p.moveTo(a[L - 2], a[L - 1]); }
+              for (let i = L - 4; i >= 0; i -= 2) { p.lineTo(a[i], a[i + 1]); }
+            }
+            first = false;
+          }
+          // fill() closes the rings
+        }
+      }
+    }
+    return p;
+  }
+  function ringsD(G, feats) {
+    const out = [];
+    for (const f of feats) {
+      walk(G, f, (x, y, start) => { out.push((start ? 'M' : 'L') + x.toFixed(4) + ' ' + y.toFixed(4)); }, () => out.push('Z'));
+    }
+    return out.join('');
+  }
+  function meshPath(G, keep) {
+    const p = new Path2D();
+    for (let j = 0; j < G.arcs.length; j += 1) {
+      const f1 = G.use[2 * j];
+      if (f1 < 0 || !keep(f1, G.use[2 * j + 1])) { continue; }
+      const a = G.arcs[j];
+      p.moveTo(a[0], a[1]);
+      for (let i = 2; i < a.length; i += 2) { p.lineTo(a[i], a[i + 1]); }
+    }
+    return p;
+  }
+  function meshD(G, keep) {
+    const out = [];
+    for (let j = 0; j < G.arcs.length; j += 1) {
+      const f1 = G.use[2 * j];
+      if (f1 < 0 || !keep(f1, G.use[2 * j + 1])) { continue; }
+      const a = G.arcs[j];
+      out.push('M' + a[0].toFixed(4) + ' ' + a[1].toFixed(4));
+      for (let i = 2; i < a.length; i += 2) { out.push('L' + a[i].toFixed(4) + ' ' + a[i + 1].toFixed(4)); }
+    }
+    return out.join('');
+  }
+
+  // ── Map ──
+  const MAP = {
+    G: null, level: 'county', recs: [], cls: [], fills: null, meshes: null, mask: null, focus: '',
+    t: { s: 1, x: 0, y: 0 }, home: { s: 1, x: 0, y: 0 }, w: 0, h: 0, dpr: 1, ctx: null, hover: -1,
+    raf: 0, drag: null, moved: false, kind: 'mouse', measure: '',
+    on: false, next: null, ghost: null, gone: 0, free: false, at: { view: 'nation', st: '', co: '' }
+  };
+  const GLIDE = 420;
+  const HAS_P2D = typeof Path2D === 'function';
+  function mapContext() {
+    if (MAP.ctx === null) {
+      let ctx = null;
+      try { ctx = $('map').getContext('2d'); } catch (err) { ctx = null; }
+      MAP.ctx = ctx || false;
+    }
+    return MAP.ctx || null;
+  }
+  const countyOf = (id) => id.slice(0, 5);
+  // Inner borders, county or state borders, and outline
+  function setGeometry(G, level, recordOf) {
+    MAP.G = G;
+    MAP.level = level;
+    MAP.recs = G ? G.ids.map(recordOf) : [];
+    MAP.hover = -1;
+    MAP.meshes = null;
+    $('hov').setAttribute('d', '');
+    if (!G) { setFocus(''); return; }
+    if (!G.meshes && HAS_P2D) {
+      const key = level === 'tract' ? countyOf : (id) => id.slice(0, 2);
+      const grp = G.ids.map(key);
+      G.meshes = {
+        inner: meshPath(G, (a, b) => b >= 0 && grp[a] === grp[b]),
+        split: meshPath(G, (a, b) => b >= 0 && grp[a] !== grp[b]),
+        outer: meshPath(G, (a, b) => b < 0)
+      };
+    }
+    MAP.meshes = G.meshes || null;
+  }
+  // Outline of the selected place
+  function outline(d) { $('edge').setAttribute('d', d); $('sel').setAttribute('d', d); }
+  function setFocus(co) {
+    const G = MAP.G;
+    MAP.focus = co || '';
+    MAP.mask = null;
+    MAP.focusFeats = null;
+    outline('');
+    if (!G || MAP.level !== 'tract' || !co) { return; }
+    const own = [];
+    for (let f = 0; f < G.ids.length; f += 1) { if (countyOf(G.ids[f]) === co) { own.push(f); } }
+    MAP.focusFeats = own;
+    const inC = (f) => f >= 0 && countyOf(G.ids[f]) === co;
+    outline(meshD(G, (a, b) => inC(a) !== inC(b)));
+    if (HAS_P2D) {
+      const m = new Path2D();
+      const [ex, ey, fx, fy] = G.ext;
+      m.rect(ex - 5 * (fx - ex), ey - 5 * (fx - ex), 11 * (fx - ex), fy - ey + 10 * (fx - ex));
+      m.addPath(ringsPath(G, own));
+      MAP.mask = m;
+    }
+  }
+  function setMeasure(key, quiet) {
+    MAP.measure = key;
+    const m = M[key];
+    const G = MAP.G;
+    // county value for its tracts
+    const byCounty = MAP.level === 'tract' && m.level === 'county';
+    MAP.cls = MAP.recs.map((r, f) => {
+      if (!r) { return 'nd'; }
+      if (!byCounty) { return m.of(r); }
+      const c = S.byFips[countyOf(G.ids[f])];
+      return c ? m.of(c) : 'nd';
+    });
+    MAP.fills = null;
+    if (G && HAS_P2D) {
+      const groups = new Map();
+      MAP.cls.forEach((c, f) => { (groups.get(c) || groups.set(c, []).get(c)).push(f); });
+      MAP.fills = new Map([...groups].map(([c, feats]) => [c, ringsPath(G, feats)]));
+    }
+    if (!quiet) { draw(); }
+  }
+  function fitBox(b, pad, top) {
+    const w = MAP.w; const h = MAP.h - (top || pad) - pad;
+    const bw = Math.max(1e-6, b[2] - b[0]); const bh = Math.max(1e-6, b[3] - b[1]);
+    const s = Math.min((w - 2 * pad) / bw, h / bh);
+    return { s, x: (w - bw * s) / 2 - b[0] * s, y: (top || pad) + (h - bh * s) / 2 - b[1] * s };
+  }
+  // leave room for the buttons
+  const under = (pad) => (getComputedStyle($('outs')).position === 'absolute' ? Math.max(pad, 62) : pad);
+  const margin = () => Math.max(10, MAP.w * 0.02);
+  function boxOf(G, feats) {
+    const b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const f of feats) {
+      b[0] = Math.min(b[0], G.box[4 * f]); b[1] = Math.min(b[1], G.box[4 * f + 1]);
+      b[2] = Math.max(b[2], G.box[4 * f + 2]); b[3] = Math.max(b[3], G.box[4 * f + 3]);
+    }
+    return b[0] <= b[2] ? b : null;
+  }
+  // larger margin around small counties
+  function closeUp(b, home) {
+    const edge = Math.min(MAP.w, MAP.h);
+    const pad = Math.max(24, edge * 0.08);
+    const t = fitBox(b, pad, under(pad));
+    return t.s > home.s * 60 ? fitBox(b, edge * 0.3) : t;
+  }
+  function target() {
+    const b = MAP.focus ? boxOf(MAP.G, MAP.focusFeats || []) : null;
+    return b ? closeUp(b, MAP.home) : MAP.home;
+  }
+  const moves = () => MAP.on && !reduced() && !document.hidden;
+  function stop() { cancelAnimationFrame(MAP.raf); MAP.raf = 0; }
+  // Map size and resting position
+  function layout(glide) {
+    const G = MAP.G;
+    const w = Math.max(260, Math.round($('mapwrap').clientWidth || 0) || 900);
+    const h = Math.round(clamp(w * 0.65, 300, Math.max(320, Math.min(660, (window.innerHeight || 900) * 0.7))));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const resized = w !== MAP.w || h !== MAP.h || dpr !== MAP.dpr;
+    if (resized) {
+      const cv = $('map');
+      MAP.w = w; MAP.h = h; MAP.dpr = dpr;
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      cv.style.height = h + 'px';
+      $('overlay').style.height = h + 'px';
+    }
+    stop();
+    MAP.free = false;
+    outs();
+    if (!G) { return; }
+    MAP.home = fitBox(G.ext, margin(), MAP.level === 'tract' ? under(margin()) : 0);
+    const goal = target();
+    const t = MAP.t;
+    const far = Math.abs(goal.s / t.s - 1) > 0.01 || Math.abs(goal.x - t.x) > 1 || Math.abs(goal.y - t.y) > 1;
+    if (glide && far && !resized && moves()) {
+      animateTo(goal);
+      draw();
+    } else {
+      MAP.t = goal;
+      MAP.on = true;
+      draw();
+    }
+  }
+  function animateTo(goal) {
+    stop();
+    setHover(-1);
+    const from = MAP.t;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const u = clamp((now - t0) / GLIDE, 0, 1);
+      const e = u < 0.5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+      const s = from.s * Math.pow(goal.s / from.s, e);
+      const k = Math.abs(goal.s / from.s - 1) < 1e-6 ? e : (s - from.s) / (goal.s - from.s);
+      MAP.t = u < 1 ? { s, x: from.x + (goal.x - from.x) * k, y: from.y + (goal.y - from.y) * k } : goal;
+      MAP.raf = u < 1 ? requestAnimationFrame(tick) : 0;
+      draw();
+      if (!MAP.raf) { arrive(); }
+    };
+    MAP.raf = requestAnimationFrame(tick);
+  }
+  // Snapshot for the fade
+  function ghost(soft) {
+    const g = $('ghost');
+    const cv = $('map');
+    if (!moves() || !mapContext()) { return; }
+    g.width = cv.width;
+    g.height = cv.height;
+    g.getContext('2d').drawImage(cv, 0, 0);
+    g.style.height = MAP.h + 'px';
+    MAP.ghost = { ...MAP.t };
+    g.classList.toggle('soft', !!soft);
+    g.style.transform = 'none';
+    g.style.transition = 'none';
+    g.style.opacity = '1';
+    g.hidden = false;
+    g.getBoundingClientRect();
+    g.style.transition = 'opacity 260ms ease-out';
+    g.style.opacity = '0';
+    clearTimeout(MAP.gone);
+    MAP.gone = setTimeout(() => { g.hidden = true; MAP.ghost = null; }, 320);
+  }
+  const countyRecord = (id) => S.byFips[id] || null;
+  const countryMap = (key) => ({ G: S.nation, level: 'county', rec: countyRecord, co: '', key });
+  // Switch between counties and tracts
+  function show(v) {
+    MAP.next = null;
+    if (MAP.raf && v.level === 'tract' && MAP.G !== v.G) { MAP.next = v; return; }
+    if (MAP.G !== v.G) {
+      ghost(MAP.level === 'tract');
+      setGeometry(v.G, v.level, v.rec);
+    } else if (MAP.focus !== v.co) { ghost(MAP.focus !== ''); }
+    setFocus(v.co);
+    setMeasure(v.key, true);
+    layout(true);
+  }
+  function arrive() {
+    const v = MAP.next;
+    MAP.next = null;
+    if (v) { show(v); }
+  }
+  // Start moving while the tracts load
+  function head(r) {
+    MAP.at = r;
+    MAP.free = false;
+    outs();
+    const N = S.nation;
+    if (!N || !moves() || (MAP.level === 'tract' && S.r.st === r.st)) { return; }
+    const state = [];
+    const own = new Set();
+    N.ids.forEach((id, f) => {
+      const c = S.byFips[id];
+      if (!c || c.st !== r.st) { return; }
+      state.push(f);
+      if (r.view === 'state' || id === r.co) { own.add(f); }
+    });
+    const b = boxOf(N, own);
+    if (!b) { return; }
+    MAP.next = null;
+    if (MAP.G !== N) {
+      ghost(true);
+      setGeometry(N, 'county', countyRecord);
+      setMeasure(measureFor('nation'), true);
+    }
+    setFocus('');
+    outline(meshD(N, (p, q) => own.has(p) !== own.has(q)));
+    draw();
+    const home = fitBox(boxOf(N, state), margin(), under(margin()));
+    animateTo(r.view === 'county' ? closeUp(b, home) : home);
+  }
+  // Back and reset buttons
+  function outs() {
+    const v = MAP.at.view || 'nation';
+    $('out-county').hidden = !(v === 'county' && MAP.free);
+    $('out-state').hidden = !(v === 'county' || (v === 'state' && MAP.free));
+    $('out-nation').hidden = v === 'nation' && !MAP.free;
+    $('outs').hidden = $('out-county').hidden && $('out-state').hidden && $('out-nation').hidden;
+  }
+  function draw() {
+    const t = MAP.t;
+    const svg = $('overlay');
+    if (MAP.w && t.s > 0) {
+      svg.setAttribute('viewBox', [-t.x / t.s, -t.y / t.s, MAP.w / t.s, MAP.h / t.s].map((v) => v.toFixed(5)).join(' '));
+    }
+    if (MAP.ghost) {
+      const g = MAP.ghost;
+      const k = t.s / g.s;
+      $('ghost').style.transform = 'matrix(' + [k, 0, 0, k, t.x - g.x * k, t.y - g.y * k].join() + ')';
+    }
+    const ctx = MAP.G && MAP.fills && MAP.meshes ? mapContext() : null;
+    if (!ctx) { return; }
+    const cv = $('map');
+    const cs = getComputedStyle(root);
+    const v = (name) => cs.getPropertyValue(name).trim();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const d = MAP.dpr;
+    ctx.setTransform(d * t.s, 0, 0, d * t.s, d * t.x, d * t.y);
+    const px = 1 / t.s;
+    for (const [c, p] of MAP.fills) {
+      if (c === 'nd') {
+        // hatch for no data
+        const pat = hatch(ctx, v('--hatch'));
+        if (!pat) { continue; }
+        if (pat.setTransform && typeof DOMMatrix === 'function') {
+          pat.setTransform(new DOMMatrix([1 / (d * t.s), 0, 0, 1 / (d * t.s), -t.x / t.s, -t.y / t.s]));
+        }
+        ctx.fillStyle = pat;
+      } else {
+        ctx.fillStyle = v('--' + c);
+      }
+      ctx.fill(p, 'evenodd');
+    }
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    const z = Math.max(1, t.s / MAP.home.s);
+    if (MAP.level === 'tract') {
+      // tract borders when zoomed in
+      if (!MAP.raf && (MAP.w * MAP.h * z * z) / Math.max(1, MAP.G.ids.length) > 400) {
+        ctx.strokeStyle = v('--line-tract');
+        ctx.lineWidth = Math.min(1.2, 0.35 + 0.2 * Math.log2(z)) * px;
+        ctx.lineJoin = 'bevel';
+        ctx.stroke(MAP.meshes.inner);
+        ctx.lineJoin = 'round';
+      }
+      ctx.strokeStyle = v('--line-county');
+      ctx.lineWidth = Math.min(1.6, 0.8 + 0.1 * Math.log2(z)) * px;
+      ctx.stroke(MAP.meshes.split);
+    } else {
+      ctx.strokeStyle = v('--line-tract');
+      ctx.lineWidth = 0.4 * px;
+      ctx.stroke(MAP.meshes.inner);
+      ctx.strokeStyle = v('--line-state');
+      ctx.lineWidth = 0.9 * px;
+      ctx.stroke(MAP.meshes.split);
+    }
+    ctx.strokeStyle = v('--line-state');
+    ctx.lineWidth = 0.9 * px;
+    ctx.stroke(MAP.meshes.outer);
+    if (MAP.mask) { ctx.fillStyle = v('--mask'); ctx.fill(MAP.mask, 'evenodd'); }
+  }
+  const HATCH = { key: '', pat: null };
+  function hatch(ctx, color) {
+    const d = MAP.dpr;
+    const key = color + '|' + d;
+    if (HATCH.key === key && HATCH.pat) { return HATCH.pat; }
+    const size = Math.round(6 * d);
+    const off = document.createElement('canvas');
+    off.width = size;
+    off.height = size;
+    let o = null;
+    try { o = off.getContext('2d'); } catch (err) { o = null; }
+    if (!o) { return null; }
+    o.strokeStyle = color;
+    o.lineWidth = Math.max(1, 1.2 * d);
+    o.beginPath();
+    o.moveTo(-1, size + 1); o.lineTo(size + 1, -1);
+    o.moveTo(-1, 1); o.lineTo(1, -1);
+    o.moveTo(size - 1, size + 1); o.lineTo(size + 1, size - 1);
+    o.stroke();
+    HATCH.key = key;
+    HATCH.pat = ctx.createPattern(off, 'repeat');
+    return HATCH.pat;
+  }
+  const unlistedOf = (id) => ((S.summary && S.summary.unlisted_counties) || []).find((u) => u.c === id) || null;
+  function toMap(ev) {
+    const r = $('map').getBoundingClientRect();
+    const t = MAP.t;
+    return [(ev.clientX - r.left - t.x) / t.s, (ev.clientY - r.top - t.y) / t.s, ev.clientX - r.left, ev.clientY - r.top];
+  }
+  function describe(f) {
+    const id = MAP.G.ids[f];
+    const rec = MAP.recs[f];
+    const m = M[MAP.measure];
+    if (MAP.level === 'county') {
+      const c = S.byFips[id];
+      if (c) { return [c.n + ', ' + stName(c.st), m.say(c)]; }
+      const u = unlistedOf(id);
+      return [u ? u.n + ', ' + stName(u.st) : 'County ' + id, 'No data: no estimate for its census tracts'];
+    }
+    const c = S.byFips[countyOf(id)];
+    const u = c ? null : unlistedOf(countyOf(id));
+    const head = 'Tract ' + tractName(id) + (c ? ', ' + c.n : u ? ', ' + u.n : '');
+    if (!rec) { return [head, 'No data: no residents or no estimate']; }
+    const line = m.level === 'county' ? (c ? m.say(c) : '') : m.say(rec);
+    return [head, line, n0(rec.e) + ' expected positive stool tests (FIT)'];
+  }
+  function setHover(f, ev) {
+    const tip = $('tip');
+    if (f !== MAP.hover) {
+      MAP.hover = f;
+      $('hov').setAttribute('d', f >= 0 ? ringsD(MAP.G, [f]) : '');
+    }
+    if (f < 0 || !ev) { tip.hidden = true; return; }
+    const lines = describe(f);
+    tip.replaceChildren(el('b', '', lines[0]));
+    for (const line of lines.slice(1)) { if (line) { tip.appendChild(el('span', '', line)); tip.appendChild(document.createElement('br')); } }
+    if (tip.lastChild && tip.lastChild.tagName === 'BR') { tip.lastChild.remove(); }
+    tip.hidden = false;
+    const p = toMap(ev);
+    const tw = tip.offsetWidth || 220; const th = tip.offsetHeight || 60;
+    let x = p[2] + 16; let y = p[3] + 16;
+    if (x + tw > MAP.w - 6) { x = Math.max(6, p[2] - tw - 16); }
+    if (y + th > MAP.h - 6) { y = Math.max(6, p[3] - th - 16); }
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+  function pick(f) {
+    if (f < 0) { return; }
+    const id = MAP.G.ids[f];
+    if (MAP.level === 'county') {
+      const c = S.byFips[id];
+      if (!c) { return; }
+      go(MAP.kind === 'mouse' ? { view: 'county', co: c.c, st: c.st } : { view: 'state', st: c.st }, { push: true, focus: true, stay: true });
+      return;
+    }
+    const co = countyOf(id);
+    if (S.r.view === 'county' && co === S.r.co) {
+      showRow(id);
+      return;
+    }
+    if (S.byFips[co]) { go({ view: 'county', co, st: S.byFips[co].st }, { push: true, focus: true, stay: true }); }
+  }
+  // Pinch, wheel and drag
+  function byHand() {
+    stop();
+    if (MAP.next) { arrive(); stop(); }
+    if (!MAP.free) { MAP.free = true; outs(); }
+  }
+  function zoomAt(factor, cx, cy) {
+    byHand();
+    const t = MAP.t;
+    const s = clamp(t.s * factor, MAP.home.s * 0.8, MAP.home.s * 80);
+    const k = s / t.s;
+    MAP.t = { s, x: cx - (cx - t.x) * k, y: cy - (cy - t.y) * k };
+    setHover(-1);
+    draw();
+  }
+  function mapEvents() {
+    const cv = $('map');
+    cv.addEventListener('pointerdown', (ev) => {
+      MAP.kind = ev.pointerType || 'mouse';
+      MAP.moved = false;
+      if (ev.pointerType === 'mouse' && ev.button === 0) {
+        MAP.drag = { x: ev.clientX, y: ev.clientY, t: { ...MAP.t } };
+      }
+    });
+    cv.addEventListener('pointermove', (ev) => {
+      if (!MAP.G) { return; }
+      if (MAP.drag) {
+        if (!MAP.moved && Math.abs(ev.clientX - MAP.drag.x) + Math.abs(ev.clientY - MAP.drag.y) > 4) {
+          MAP.moved = true;
+          byHand();
+          MAP.drag = { x: ev.clientX, y: ev.clientY, t: MAP.t };
+          cv.classList.add('drag');
+        }
+        if (MAP.moved) {
+          const { x, y, t } = MAP.drag;
+          MAP.t = { s: t.s, x: t.x + ev.clientX - x, y: t.y + ev.clientY - y };
+          setHover(-1);
+          draw();
+          return;
+        }
+      }
+      if (ev.pointerType && ev.pointerType !== 'mouse') { return; }
+      const p = toMap(ev);
+      setHover(hitTest(MAP.G, p[0], p[1]), ev);
+    });
+    const endDrag = () => { MAP.drag = null; cv.classList.remove('drag'); };
+    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('pointercancel', endDrag);
+    cv.addEventListener('pointerleave', () => { endDrag(); setHover(-1); });
+    cv.addEventListener('click', (ev) => {
+      if (!MAP.G || MAP.moved || ev.detail > 1) { MAP.moved = false; return; }
+      const p = toMap(ev);
+      pick(hitTest(MAP.G, p[0], p[1]));
+    });
+    cv.addEventListener('wheel', (ev) => {
+      if (!MAP.G || !(ev.ctrlKey || ev.metaKey)) { return; }
+      ev.preventDefault();
+      const p = toMap(ev);
+      zoomAt(Math.exp(-ev.deltaY * 0.01), p[2], p[3]);
+    }, { passive: false });
+    // move focus to the heading
+    const rest = () => { layout(true); $('place').focus({ preventScroll: true }); };
+    $('out-county').addEventListener('click', rest);
+    $('out-state').addEventListener('click', () => {
+      if (MAP.at.view === 'state') { rest(); } else { go({ view: 'state', st: MAP.at.st }, { push: true, focus: true, stay: true }); }
+    });
+    $('out-nation').addEventListener('click', () => {
+      if (MAP.at.view === 'nation') { rest(); } else { go({ view: 'nation' }, { push: true, focus: true, stay: true }); }
+    });
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => {
+        const w = Math.round($('mapwrap').clientWidth);
+        if (!w || Math.max(260, w) === MAP.w) { return; }
+        if (MAP.next) { stop(); arrive(); } else { layout(false); }
+      });
+      ro.observe($('mapwrap'));
+    }
+    const redraw = () => draw();
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq.addEventListener) { mq.addEventListener('change', redraw); }
+    }
+    new MutationObserver(redraw).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  }
+  function mapMessage(text) {
+    $('mapmsg').textContent = text;
+    $('mapmsg').hidden = !text;
+  }
+
+  // ── Legend and map menu ──
+  function fillMeasures(view) {
+    const sel = $('measure');
+    const keys = view === 'nation' ? COUNTY_MEASURES : TRACT_MEASURES.concat(COUNTY_MEASURES);
+    sel.replaceChildren();
+    if (view === 'nation') {
+      for (const k of keys) { sel.appendChild(new Option(M[k].option, k)); }
+    } else {
+      for (const [label, list] of [['Census tracts', TRACT_MEASURES], ['Counties', COUNTY_MEASURES]]) {
+        const g = document.createElement('optgroup');
+        g.label = label;
+        for (const k of list) { g.appendChild(new Option(M[k].option, k)); }
+        sel.appendChild(g);
+      }
+    }
+    sel.value = measureFor(view);
+  }
+  function legend(key, scope) {
+    const m = M[key];
+    const counts = {};
+    for (const r of scope.records) { const c = m.of(r); counts[c] = (counts[c] || 0) + 1; }
+    $('legend-title').textContent = m.title;
+    const ul = $('legend-list');
+    ul.replaceChildren();
+    ul.classList.toggle('stack', !!m.stack);
+    const said = [];
+    for (const [c, label] of m.classes) {
+      const n = counts[c] || 0;
+      const li = el('li');
+      const t = el('span', '', label);
+      // no counts in a county view
+      if (scope.counted) { t.appendChild(el('span', 'n', ' (' + plural(n, scope.one, scope.many) + ')')); }
+      if (label.length > 26) { li.className = 'wide'; }
+      li.append(el('span', 'sw ' + c), t);
+      ul.appendChild(li);
+      said.push(scope.counted ? label + ': ' + plural(n, scope.one, scope.many) : label);
+    }
+    if (scope.empty) {
+      const li = el('li', scope.empty.length > 26 ? 'wide' : '');
+      li.append(el('span', 'sw nd'), el('span', '', scope.empty));
+      ul.appendChild(li);
+      said.push(scope.empty);
+    }
+    $('map').setAttribute('aria-label', 'Map of ' + scope.what + ', colored by ' + m.title.toLowerCase() + '. ' +
+      said.join('; ') + '. The table below lists the same places.');
+    const help = [scope.lead || '', m.help || '', scope.help || ''];
+    $('map-help').textContent = help.filter(Boolean).join(' ');
+  }
+
+  // ── Figures and notes ──
+  function figures(list) {
+    const ul = $('fig-list');
+    ul.replaceChildren();
+    for (const f of list) {
+      const li = el('li', 'fig');
+      if (f.pair) {
+        // two values under one label
+        li.classList.add('wide');
+        const row = el('span', 'pair');
+        for (const [v, s] of f.pair) {
+          const one = el('span', 'one');
+          one.append(el('span', 'v', v), el('span', 's', s));
+          row.appendChild(one);
+        }
+        li.append(el('span', 'l', f.l), row);
+      } else {
+        li.append(el('span', 'v' + (f.warn ? ' warn' : ''), f.v), el('span', 'l', f.l));
+      }
+      if (f.d) { li.appendChild(el('span', 'd', f.d)); }
+      ul.appendChild(li);
+    }
+    $('figs').hidden = list.length === 0;
+  }
+  function notes(list) {
+    const ul = $('notes');
+    ul.replaceChildren();
+    for (const t of list) { ul.appendChild(el('li', '', t)); }
+  }
+  function crumbs(items) {
+    const ol = $('crumb-list');
+    ol.replaceChildren();
+    items.forEach((it, i) => {
+      const li = el('li');
+      if (i < items.length - 1) {
+        const a = el('a', '', it.label);
+        a.href = it.href;
+        a.setAttribute('data-nav', '');
+        li.appendChild(a);
+      } else {
+        li.textContent = it.label;
+        li.setAttribute('aria-current', 'page');
+      }
+      ol.appendChild(li);
+    });
+    $('crumbs').hidden = items.length < 2;
+  }
+  const hrefFor = (r) => (r.view === 'about' ? '?view=about' : r.view === 'county' ? '?county=' + r.co
+    : r.view === 'state' ? '?state=' + r.st : './');
+
+  // ── Tables ──
+  const TB = { def: null, rows: [], sort: null, shown: PAGE };
+  function linkCell(label, r) {
+    const a = el('a', '', label);
+    a.href = hrefFor(r);
+    a.setAttribute('data-nav', '');
+    return a;
+  }
+  const yesNo = (v) => (v ? 'Yes' : 'No');
+  const FIT_NOTE = 'Expected positive stool tests are the positive results of one mailed round of fecal immunochemical tests (FIT); ' +
+    'each calls for a follow-up colonoscopy.';
+  const TABLES = {
+    states: {
+      sort: { key: 'name', dir: 1 },
+      page: 100,
+      note: 'Select a state to open it. Select a column heading to sort. ' + FIT_NOTE,
+      file: 'follow-through-planner_states.csv',
+      id: (s) => s.st,
+      cols: [
+        { key: 'name', label: 'State', get: (s) => s.name, link: (s) => ({ view: 'state', st: s.st }) },
+        { key: 'n', label: 'Counties', num: true, text: n0 },
+        { key: 'p', label: 'Residents', num: true, text: n0 },
+        { key: 'e', label: 'Expected positive stool tests (FIT)', num: true, text: n0 },
+        { key: 'noc', label: 'Counties with no Medicare colonoscopist within 25 miles', num: true, text: n0 },
+        { key: 'nol', label: 'Counties with no clinician performing LSM within 25 miles', num: true, text: n0 }
+      ],
+      csv: [['State', (s) => s.name], ['Postal code', (s) => s.st], ['Counties', (s) => s.n], ['Census tracts', (s) => s.t],
+        ['Residents', (s) => s.p], ['Adults aged 45 to 74', (s) => s.a], ['Adults to screen for colorectal cancer to reach 80%', (s) => Math.round(s.s)],
+        ['Expected positive stool tests (FIT)', (s) => Math.round(s.e)],
+        ['Counties with no Medicare colonoscopist within 25 miles', (s) => s.noc],
+        ['Counties with no clinician performing LSM within 25 miles', (s) => s.nol]]
+    },
+    counties: {
+      sort: { key: 'e', dir: -1 },
+      note: 'Select a county to see its census tracts. Select a column heading to sort. ' + FIT_NOTE,
+      file: (st) => 'follow-through-planner_' + slug(stName(st)) + '_counties.csv',
+      id: (c) => c.c,
+      cols: [
+        { key: 'n', label: 'County', link: (c) => ({ view: 'county', co: c.c, st: c.st }) },
+        { key: 'u', label: 'Urban-rural class', text: (v) => NCHS[v] || '' },
+        { key: 'hs', label: 'Residents in high-risk tracts (%)', num: true, text: n1 },
+        { key: 'bb', label: 'Gastroenterologists per 100,000 residents', text: (v) => (v ? 'Fewer than 3' : '3 or more') },
+        { key: 'e', label: 'Expected positive stool tests (FIT)', num: true, text: n0 },
+        { key: 'ld', label: 'Expected follow-up colonoscopies per colonoscopist within 25 miles', num: true,
+          text: (v) => (v == null ? 'None' : n0(v)), warn: (c) => c.ld == null },
+        { key: 'c25', label: 'Medicare colonoscopists within 25 miles', num: true, text: n0, warn: (c) => c.c25 === 0 },
+        { key: 'l25', label: 'Clinicians performing LSM within 25 miles', num: true, text: n0, warn: (c) => c.l25 === 0 }
+      ],
+      csv: [['County FIPS', (c) => c.c], ['County', (c) => c.n], ['State', (c) => stName(c.st)], ['Urban-rural class', (c) => NCHS[c.u]],
+        ['Census tracts', (c) => c.t], ['Residents', (c) => c.p], ['Adults aged 45 to 74', (c) => c.a],
+        ['Residents in high-risk tracts (%)', (c) => c.hs], ['High-risk county', (c) => yesNo(c.hg >= 3)],
+        ['Gastroenterologists per 100,000 residents', (c) => (c.bb ? 'Fewer than 3' : '3 or more')],
+        ['Adults to screen for colorectal cancer to reach 80%', (c) => Math.round(c.s)], ['Expected positive stool tests (FIT)', (c) => Math.round(c.e)],
+        ['Expected follow-up colonoscopies within 25 miles', (c) => Math.round(c.f25)],
+        ['Medicare colonoscopists within 25 miles', (c) => c.c25],
+        ['Expected follow-up colonoscopies per colonoscopist within 25 miles', (c) => (c.ld == null ? '' : Math.round(c.ld))],
+        ['Clinicians performing LSM within 25 miles', (c) => c.l25],
+        ['Miles to the nearest county with a Medicare colonoscopist', (c) => c.mc],
+        ['Miles to the nearest county with a clinician performing LSM', (c) => c.ml]]
+    },
+    tracts: {
+      sort: { key: 'e', dir: -1 },
+      note: '',
+      file: (co) => 'follow-through-planner_' + slug(S.byFips[co].n + ' ' + S.byFips[co].st) + '_tracts.csv',
+      id: (t) => t.g,
+      cols: [
+        { key: 'name', label: 'Tract', get: (t) => tractName(t.g), sortv: (t) => t.g },
+        { key: 'grp', label: 'Tract group', get: (t) => GROUP_SHORT[tractGroup(t)],
+          sortv: (t) => ({ lower: 4, higher: 3, hbo: 2, lowb: 1 })[tractGroup(t)] },
+        { key: 'b', label: 'Risk-factor index', num: true, text: z2 },
+        { key: 'lr', label: 'Lower digital readiness', text: yesNo },
+        { key: 'p', label: 'Residents', num: true, text: n0 },
+        { key: 'nu', label: 'Not up to date with colorectal cancer screening (%)', num: true, text: n1 },
+        { key: 's', label: 'Adults to screen for colorectal cancer to reach 80%', num: true, text: n0 },
+        { key: 'e', label: 'Expected positive stool tests (FIT)', num: true, text: n0 }
+      ],
+      csv: [['Tract GEOID', (t) => t.g], ['Tract', (t) => tractName(t.g)], ['County FIPS', (t) => t.c],
+        ['County', (t) => (S.byFips[t.c] || {}).n], ['Residents', (t) => t.p], ['Adults aged 45 to 74', (t) => t.a],
+        ['Not up to date with colorectal cancer screening (%)', (t) => t.nu], ['Risk-factor index', (t) => t.b], ['High-risk tract', (t) => yesNo(t.hr)],
+        ['Lower digital readiness', (t) => yesNo(t.lr)], ['Tract group', (t) => GROUP[tractGroup(t)]],
+        ['Adults to screen for colorectal cancer to reach 80%', (t) => t.s], ['Expected positive stool tests (FIT)', (t) => t.e]]
+    }
+  };
+  function slug(s) {
+    return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  function cellValue(col, row) { return col.get ? col.get(row) : row[col.key]; }
+  function cellText(col, row) {
+    const v = cellValue(col, row);
+    return col.text ? col.text(v, row) : String(v == null ? '' : v);
+  }
+  function sortRows(rows, def, sort) {
+    const col = def.cols.find((c) => c.key === sort.key) || def.cols[0];
+    const val = col.sortv || ((r) => cellValue(col, r));
+    return rows.slice().sort((x, y) => {
+      const a = val(x); const b = val(y);
+      if (a == null && b == null) { return def.id(x).localeCompare(def.id(y)); }
+      if (a == null) { return 1; }
+      if (b == null) { return -1; }
+      const d = typeof a === 'string' ? a.localeCompare(b) : a - b;
+      return d !== 0 ? sort.dir * d : def.id(x).localeCompare(def.id(y));
+    });
+  }
+  function setTable(name, rows, title, note, file) {
+    const def = TABLES[name];
+    TB.name = name;
+    TB.def = def;
+    TB.file = file;
+    TB.sort = S.sorts[name] || { ...def.sort };
+    TB.rows = sortRows(rows, def, TB.sort);
+    TB.shown = def.page || PAGE;
+    $('tbl-title').textContent = title;
+    $('tbl-cap').textContent = title;
+    $('tbl-note').textContent = note;
+    $('done').textContent = '';
+    renderHead();
+    renderBody();
+  }
+  function renderHead() {
+    const head = $('thead');
+    head.replaceChildren();
+    for (const col of TB.def.cols) {
+      const th = el('th');
+      th.scope = 'col';
+      if (col.num) { th.className = 'n'; }
+      if (TB.sort.key === col.key) { th.setAttribute('aria-sort', TB.sort.dir < 0 ? 'descending' : 'ascending'); }
+      const b = el('button', '', col.label);
+      b.type = 'button';
+      b.setAttribute('data-key', col.key);
+      const arrow = el('span', 'arrow', TB.sort.key === col.key ? (TB.sort.dir < 0 ? ' \u2193' : ' \u2191') : '');
+      arrow.setAttribute('aria-hidden', 'true');
+      b.appendChild(arrow);
+      b.addEventListener('click', () => setSort(col.key));
+      th.appendChild(b);
+      head.appendChild(th);
+    }
+  }
+  function renderBody(all) {
+    const def = TB.def;
+    const body = $('tbody');
+    const frag = document.createDocumentFragment();
+    const n = all ? TB.rows.length : Math.min(TB.shown, TB.rows.length);
+    for (let i = 0; i < n; i += 1) {
+      const row = TB.rows[i];
+      const tr = el('tr');
+      tr.setAttribute('data-id', def.id(row));
+      for (const col of def.cols) {
+        const td = el('td', col.num ? 'n' : '');
+        if (col.warn && col.warn(row)) { td.classList.add('warn'); }
+        const text = cellText(col, row);
+        if (col.link) { td.appendChild(linkCell(text, col.link(row))); } else { td.textContent = text; }
+        tr.appendChild(td);
+      }
+      frag.appendChild(tr);
+    }
+    body.replaceChildren(frag);
+    const left = TB.rows.length - n;
+    $('more').hidden = left <= 0 || !!all;
+    if (left > 0) { $('more').textContent = 'Show all ' + n0(TB.rows.length) + ' rows'; }
+  }
+  function setSort(key) {
+    const col = TB.def.cols.find((c) => c.key === key);
+    if (TB.sort.key === key) { TB.sort = { key, dir: -TB.sort.dir }; } else { TB.sort = { key, dir: col.num ? -1 : 1 }; }
+    S.sorts[TB.name] = TB.sort;
+    TB.rows = sortRows(TB.rows, TB.def, TB.sort);
+    renderHead();
+    renderBody();
+    // keep focus on the sorted column
+    const again = $('thead').querySelector('button[data-key="' + key + '"]');
+    if (again) { again.focus(); }
+    const dir = TB.sort.dir < 0 ? (col.num ? 'highest first' : 'Z to A') : (col.num ? 'lowest first' : 'A to Z');
+    announce('Sorted by ' + col.label + ', ' + dir + '.');
+  }
+  function showRow(id) {
+    const i = TB.rows.findIndex((r) => TB.def.id(r) === id);
+    if (i < 0) { return; }
+    if (i >= TB.shown) { TB.shown = TB.rows.length; renderBody(); }
+    const tr = $('tbody').querySelector('tr[data-id="' + id + '"]');
+    if (!tr) { return; }
+    for (const old of $('tbody').querySelectorAll('tr.hit')) { old.classList.remove('hit'); }
+    tr.classList.add('hit');
+    if (tr.scrollIntoView) { tr.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' }); }
+    announce('Tract ' + tractName(id) + ' is highlighted in the table.');
+  }
+  function csvText() {
+    const esc = (v) => {
+      const s = v == null ? '' : String(v);
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const lines = [TB.def.csv.map((c) => esc(c[0])).join(',')];
+    for (const r of TB.rows) { lines.push(TB.def.csv.map((c) => esc(c[1](r))).join(',')); }
+    return lines.join('\r\n') + '\r\n';
+  }
+  function tsvText() {
+    const lines = [TB.def.cols.map((c) => c.label).join('\t')];
+    for (const r of TB.rows) { lines.push(TB.def.cols.map((c) => cellText(c, r)).join('\t')); }
+    return lines.join('\n');
+  }
+
+  // ── Views ──
+  function stateRows() {
+    return Object.keys(S.byState).map((st) => {
+      const list = S.byState[st];
+      const sum = (k) => list.reduce((t, c) => t + (c[k] || 0), 0);
+      return { st, name: stName(st), n: list.length, t: sum('t'), p: sum('p'), a: sum('a'), s: sum('s'), e: sum('e'),
+        noc: list.filter((c) => c.c25 === 0).length, nol: list.filter((c) => c.l25 === 0).length };
+    });
+  }
+  function showPlaceView() {
+    $('about').hidden = true;
+    $('place-view').hidden = false;
+    $('lede-row').hidden = S.r.view !== 'nation';
+  }
+  function renderNation() {
+    showPlaceView();
+    crumbs([]);
+    $('place').textContent = 'United States';
+    const nC = S.list.length;
+    const nT = S.list.reduce((t, c) => t + c.t, 0);
+    $('context').textContent = n0(nC) + ' counties and ' + n0(nT) + ' census tracts in the 50 states and the District of Columbia. ' +
+      'High-risk tracts have a risk-factor index above the national mean; the index combines overdue colorectal cancer screening, ' +
+      'obesity, diabetes, smoking, and physical inactivity. Counties below the benchmark have fewer than 3 gastroenterologists per 100,000 residents.';
+    notes([]);
+    const sm = S.summary;
+    if (sm) {
+      const E = sm.positives_million; const P = sm.per_colonoscopist; const B = sm.below; const L = sm.lower;
+      figures([
+        { v: E.base.toFixed(2) + ' million', l: 'expected positive stool tests (FIT)',
+          d: 'If one mailed round of fecal immunochemical tests (FIT) brought every tract to 80% colorectal cancer screening; range ' + E.low.toFixed(2) +
+            ' to ' + E.high.toFixed(2) + ' million.' },
+        { pair: [[n0(P.below[0]), 'in counties below the benchmark'], [n0(P.above[0]), 'in counties at or above it']],
+          l: 'Median expected follow-up colonoscopies per colonoscopist within 25 miles',
+          d: 'Each positive stool test calls for a follow-up colonoscopy. Interquartile ranges are ' + n0(P.below[1]) + ' to ' + n0(P.below[2]) +
+            ' and ' + n0(P.above[1]) + ' to ' + n0(P.above[2]) + '.' },
+        { pair: [[n1(B.no_lsm) + '%', 'have no clinician performing LSM within 25 miles'], [n1(B.no_colonoscopist) + '%', 'have no Medicare colonoscopist within 25 miles']],
+          l: 'Of the ' + n1(B.residents_million) + ' million residents of counties below the benchmark',
+          d: 'The benchmark is 3 gastroenterologists per 100,000 residents.' },
+        { v: n1(L.residents_million) + ' million', l: 'residents of high-risk tracts with lower digital readiness in counties below the benchmark',
+          d: n1(L.share) + '% of all residents.' }
+      ]);
+    } else {
+      figures([]);
+    }
+    fillMeasures('nation');
+    const key = measureFor('nation');
+    if (S.nation) {
+      mapMessage('');
+      show(countryMap(key));
+    } else {
+      setGeometry(null, 'county', () => null);
+      layout(false);
+      mapMessage('The map could not be loaded. The table below lists every state.');
+    }
+    legend(key, nationScope());
+    setTable('states', stateRows(), 'States', TABLES.states.note, TABLES.states.file);
+  }
+  // Counties without data
+  function nationScope() {
+    const missing = S.nation ? S.nation.ids.filter((id) => !S.byFips[id]) : [];
+    const empty = missing.length > 2 ? 'No data: ' + plural(missing.length, 'county', 'counties') : '';
+    return { records: S.list, one: 'county', many: 'counties', what: 'the ' + n0(S.list.length) + ' counties of the United States', empty, counted: true,
+      help: pointerFine() ? 'Select a county to see its census tracts, or use the search above or the table of states below.'
+        : 'Tap a state to open it, or use the search above or the table of states below.' };
+  }
+  function oneMeasure(st) {
+    return 'PLACES 2025 reports only the screening measure in ' + stName(st) + ', so the risk-factor index rests on screening alone.';
+  }
+  function renderState(st, T, G) {
+    showPlaceView();
+    const list = S.byState[st];
+    crumbs([{ label: 'United States', href: './' }, { label: stName(st) }]);
+    $('place').textContent = stName(st);
+    const sum = (k) => list.reduce((t, c) => t + (c[k] || 0), 0);
+    const hb = list.filter((c) => c.hg >= 3).length;
+    const bb = list.filter((c) => c.bb).length;
+    $('context').textContent = plural(list.length, 'county', 'counties') + ' and ' + plural(sum('t'), 'census tract', 'census tracts') +
+      ' with ' + big(sum('p')) + ' residents; ' + plural(hb, 'high-risk county', 'high-risk counties') + ' and ' +
+      plural(bb, 'county', 'counties') + ' with fewer than 3 gastroenterologists per 100,000 residents (below the benchmark).';
+    notes(ONE_MEASURE.has(st) ? [oneMeasure(st)] : []);
+    const noC = list.filter((c) => c.c25 === 0);
+    const noL = list.filter((c) => c.l25 === 0);
+    const res = (arr) => arr.reduce((t, c) => t + c.p, 0);
+    figures([
+      { v: n0(sum('s')), l: 'adults aged 45 to 74 years to screen for colorectal cancer to reach 80%', d: 'Of ' + n0(sum('a')) + ' adults aged 45 to 74 years.' },
+      { v: n0(sum('e')), l: 'expected positive stool tests (FIT)', d: 'One mailed round of fecal immunochemical tests (FIT), of which 8.4% are positive; each positive test calls for a follow-up colonoscopy.' },
+      { v: n0(noC.length) + ' of ' + n0(list.length), l: 'counties with no Medicare colonoscopist within 25 miles',
+        d: noC.length ? n0(res(noC)) + ' residents.' : 'Every county has a Medicare colonoscopist within 25 miles.' },
+      { v: n0(noL.length) + ' of ' + n0(list.length), l: 'counties with no clinician performing liver stiffness measurement (LSM) within 25 miles',
+        d: noL.length ? n0(res(noL)) + ' residents.' : 'Every county has a clinician performing LSM within 25 miles.' }
+    ]);
+    placeMap(st, T, G, '');
+    setTable('counties', list, 'Counties in ' + stName(st), TABLES.counties.note, TABLES.counties.file(st));
+  }
+  function renderCounty(c, T, G) {
+    showPlaceView();
+    const st = c.st;
+    crumbs([{ label: 'United States', href: './' }, { label: stName(st), href: '?state=' + st }, { label: c.n }]);
+    $('place').textContent = c.n + ', ' + stName(st);
+    const band = c.hg === 4 ? 'one of the highest-risk counties' : c.hg === 3 ? 'a high-risk county'
+      : c.hg === 2 ? 'a low-risk county' : 'one of the lowest-risk counties';
+    $('context').textContent = NCHS[c.u] + ' county' + (c.u === 6 ? ' (the most rural class)' : '') + '; ' + n0(c.p) + ' residents in ' +
+      plural(c.t, 'census tract', 'census tracts') + '; ' + n1(c.hs) + '% of residents in high-risk tracts (' + band + '); ' +
+      (c.bb ? 'fewer than 3 gastroenterologists per 100,000 residents (below the benchmark).' : '3 or more gastroenterologists per 100,000 residents (at or above the benchmark).');
+    const nt = [];
+    if (ONE_MEASURE.has(st)) { nt.push(oneMeasure(st)); }
+    if (c.x) {
+      nt.push('The expected follow-up colonoscopies within 25 miles include ' + plural(c.x, 'expected positive stool test', 'expected positive stool tests') +
+        ' from tracts of this county that have a screening estimate but no readiness value; these tracts are not listed.');
+    }
+    notes(nt);
+    figures([
+      { v: n0(c.e), l: 'expected positive stool tests (FIT)', d: 'If one mailed round of fecal immunochemical tests (FIT) brought every tract to 80% colorectal cancer screening: ' + n0(c.s) + ' adults aged 45 to 74 years to screen, of whom 8.4% test positive.' },
+      { v: c.ld == null ? 'None' : n0(c.ld), warn: c.ld == null, l: 'expected follow-up colonoscopies per colonoscopist within 25 miles',
+        d: c.ld == null ? 'No Medicare colonoscopist within 25 miles for ' + n0(c.f25) + ' expected follow-up colonoscopies.'
+          : n0(c.f25) + ' expected follow-up colonoscopies within 25 miles divided by ' + plural(c.c25, 'Medicare colonoscopist', 'Medicare colonoscopists') + ' within 25 miles.' },
+      { v: n0(c.c25), warn: c.c25 === 0, l: 'Medicare colonoscopists within 25 miles',
+        d: c.c25 === 0 ? 'Nearest county with a colonoscopist: ' + plural(c.mc, 'mile', 'miles') + ' away, between county internal points.'
+          : 'Clinicians with reported 2024 Medicare fee-for-service colonoscopy services, in the county or a county within 25 miles.' },
+      { v: n0(c.l25), warn: c.l25 === 0, l: 'clinicians performing liver stiffness measurement (LSM) within 25 miles',
+        d: c.l25 === 0 ? 'Nearest county with a clinician performing LSM: ' + plural(c.ml, 'mile', 'miles') + ' away, between county internal points.'
+          : 'Clinicians with reported 2024 Medicare fee-for-service LSM services, in the county or a county within 25 miles.' }
+    ]);
+    placeMap(st, T, G, c.c);
+    const rows = T.byCounty[c.c] || [];
+    setTable('tracts', rows, 'Census tracts in ' + c.n, plural(rows.length, 'census tract', 'census tracts') +
+      '. The colonoscopists and clinicians performing LSM within 25 miles apply to every tract of the county. Select a column heading to sort.',
+    TABLES.tracts.file(c.c));
+  }
+  function placeMap(st, T, G, co, measureOnly) {
+    fillMeasures('state');
+    const key = measureFor('state');
+    if (G) {
+      mapMessage('');
+      if (!measureOnly) {
+        show({ G, level: 'tract', rec: (id) => T.byId.get(id) || null, co, key });
+      } else if (MAP.next) { MAP.next.key = key; } else if (MAP.level === 'tract') { setMeasure(key); }
+    } else {
+      setGeometry(null, 'tract', () => null);
+      layout(false);
+      mapMessage('The map of ' + stName(st) + ' could not be loaded. The table below lists the same places.');
+    }
+    const m = M[key];
+    const scope = m.level === 'tract'
+      ? { records: T.list, one: 'census tract', many: 'census tracts', what: 'the ' + n0(T.list.length) + ' census tracts of ' + stName(st) }
+      : { records: S.byState[st], one: 'county', many: 'counties', what: 'the census tracts of ' + stName(st) + ', each colored by its county' };
+    scope.counted = !co;
+    const nd = G ? G.ids.filter((id) => !T.byId.has(id) && (!co || countyOf(id) === co)).length : 0;
+    scope.empty = nd ? 'No data: ' + plural(nd, 'census tract', 'census tracts') + ' without residents or an estimate' : '';
+    const shapes = 'Each shape on the map is a census tract, a small area of about 4,000 residents' +
+      (m.level === 'county' ? ', colored by its county.' : '.');
+    scope.lead = shapes;
+    scope.help = (co ? 'Select a census tract to find it in the table below, or one outside the county to open that county.'
+      : 'Select a census tract to open its county.');
+    legend(key, scope);
+  }
+  function renderAbout() {
+    $('place-view').hidden = true;
+    $('about').hidden = false;
+    $('lede-row').hidden = true;
+    const url = location.origin && location.origin !== 'null' ? location.origin + location.pathname : '';
+    const today = new Date();
+    const when = today.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    $('cite').textContent = 'Follow-Through Planner, version 1.0. Built ' + S.built + '.' + (url ? ' ' + url + '.' : '') + ' Accessed ' + when + '.';
+  }
+
+  // ── Routing ──
+  function parse(search) {
+    const q = new URLSearchParams(search);
+    const m = q.get('map');
+    const r = { view: 'nation', st: '', co: '', map: M[m] ? m : '' };
+    const co = q.get('county') || '';
+    const st = (q.get('state') || '').toUpperCase();
+    if (q.get('view') === 'about') { r.view = 'about'; } else if (S.byFips[co]) {
+      r.view = 'county'; r.co = co; r.st = S.byFips[co].st;
+    } else if (S.byState[st]) { r.view = 'state'; r.st = st; }
+    return r;
+  }
+  function urlFor(r) {
+    const q = new URLSearchParams();
+    if (r.view === 'about') { q.set('view', 'about'); }
+    if (r.view === 'county') { q.set('county', r.co); }
+    if (r.view === 'state') { q.set('state', r.st); }
+    if (r.view !== 'about' && S.pick && S.pick !== (r.view === 'nation' ? 'per-colonoscopist' : 'tract-group') &&
+        (r.view !== 'nation' || M[S.pick].level === 'county')) { q.set('map', S.pick); }
+    const s = q.toString();
+    return location.pathname + (s ? '?' + s : '');
+  }
+  function setUrl(r, push) {
+    if (EMBED) { return; }
+    try {
+      const u = urlFor(r);
+      if (u !== location.pathname + location.search) { history[push ? 'pushState' : 'replaceState'](null, '', u); }
+    } catch (err) { /* history not available */ }
+  }
+  function titleFor(r) {
+    const base = 'Follow-Through Planner';
+    if (r.view === 'about') { return 'Methods and data \u00b7 ' + base; }
+    if (r.view === 'county') { const c = S.byFips[r.co]; return c.n + ', ' + stName(c.st) + ' \u00b7 ' + base; }
+    if (r.view === 'state') { return stName(r.st) + ' \u00b7 ' + base; }
+    return base;
+  }
+  async function go(r, how) {
+    how = how || {};
+    const req = ++S.req;
+    closeList();
+    setHover(-1);
+    if (r.map !== undefined && r.map) { S.pick = r.map; }
+    if (r.view === 'county' && !S.byFips[r.co]) { r = { view: 'nation' }; }
+    if (r.view === 'state' && !S.byState[r.st]) { r = { view: 'nation' }; }
+    if (r.view === 'about') {
+      S.r = r;
+      renderAbout();
+      status('');
+      setUrl(r, how.push);
+      document.title = titleFor(r);
+      if (how.focus) { focusHeading($('about-title'), how.to); }
+      return;
+    }
+    if (S.r.view === 'about') { MAP.on = false; }
+    if (r.view === 'nation') {
+      S.r = r;
+      MAP.at = r;
+      status('');
+      const held = hold(how.stay);
+      renderNation();
+      held();
+    } else {
+      let got = 0;
+      status('Loading ' + stName(r.st));
+      head(r);
+      let data;
+      try {
+        data = await loadState(r.st, (n) => { got += n; if (req === S.req) { status('Loading ' + stName(r.st) + ', ' + size(got) + ' received'); } });
+      } catch (err) {
+        if (req === S.req) {
+          status('The census tracts of ' + stName(r.st) + ' could not be loaded. Check the connection and choose the place again.');
+          back();
+        }
+        return;
+      }
+      if (req !== S.req) { return; }
+      S.r = r;
+      status('');
+      const held = hold(how.stay);
+      if (r.view === 'state') { renderState(r.st, data[0], data[1]); } else { renderCounty(S.byFips[r.co], data[0], data[1]); }
+      held();
+    }
+    setUrl(r, how.push);
+    document.title = titleFor(r);
+    if (how.focus) { focusHeading($('place'), '', how.stay); }
+    announce(r.view === 'nation' ? 'United States' : $('place').textContent);
+  }
+  // keep the last map if a load fails
+  function back() {
+    MAP.at = S.r;
+    if (S.r.view === 'nation') { show(countryMap(measureFor('nation'))); } else if (S.r.st) { tractMap(false); }
+  }
+  function tractMap(measureOnly) {
+    Promise.all([S.tracts[S.r.st], S.geo[S.r.st]]).then(([T, G]) => { if (T) { placeMap(S.r.st, T, G, S.r.co || '', measureOnly); } });
+  }
+  // Hold the map in place when the text above changes
+  function hold(stay) {
+    const wrap = $('mapwrap');
+    if (!MAP.on || $('place-view').hidden) { return () => {}; }
+    const y = wrap.getBoundingClientRect().top;
+    return () => {
+      const grid = $('grid');
+      grid.style.transition = 'none';
+      grid.style.transform = 'none';
+      const d = wrap.getBoundingClientRect().top - y;
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      const by = stay ? clamp(window.scrollY + d, 0, Math.max(0, room)) - window.scrollY : 0;
+      if (by) { window.scrollBy(0, by); }
+      const rest = by - d;
+      if (!moves() || Math.abs(rest) < 1 || Math.abs(rest) > 200) { return; }
+      grid.style.transform = 'translateY(' + rest + 'px)';
+      grid.getBoundingClientRect();
+      grid.style.transition = 'transform ' + GLIDE + 'ms cubic-bezier(0.45, 0, 0.55, 1)';
+      grid.style.transform = 'none';
+    };
+  }
+  function focusHeading(h, to, stay) {
+    const t = to ? $(to) : null;
+    if (stay) { h.focus({ preventScroll: true }); return; }
+    if (t && t.scrollIntoView) { t.scrollIntoView({ block: 'start' }); } else if (window.scrollTo) {
+      const box = $('main').getBoundingClientRect ? $('main').getBoundingClientRect() : null;
+      if (box && box.top < 0) { $('main').scrollIntoView({ block: 'start' }); }
+    }
+    h.focus({ preventScroll: true });
+  }
+
+  // ── Search ──
+  const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+  const SUFFIX = / (county|parish|borough|census area|city and borough|municipality|planning region|city)$/;
+  function buildIndex() {
+    const items = [];
+    for (const st of Object.keys(S.byState)) {
+      items.push({ label: stName(st), kind: 'State', key: norm(stName(st)), alt: st.toLowerCase(), r: { view: 'state', st },
+        all: norm(stName(st)) + ' ' + st.toLowerCase(), size: S.byState[st].reduce((t, c) => t + c.p, 0) + 1e12 });
+    }
+    for (const c of S.list) {
+      const key = norm(c.n);
+      items.push({ label: c.n, kind: stName(c.st), key, short: key.replace(SUFFIX, ''), fips: c.c, r: { view: 'county', co: c.c, st: c.st },
+        all: key + ' ' + norm(stName(c.st)) + ' ' + c.st.toLowerCase(), size: c.p });
+    }
+    S.search = items;
+  }
+  function match(text) {
+    const q = norm(text);
+    if (!q) { return []; }
+    const words = q.split(' ');
+    const out = [];
+    for (const it of S.search) {
+      let score = -1;
+      if (it.key.startsWith(q) || it.alt === q) { score = 0; } else if (it.short && it.short.startsWith(q)) { score = 1; } else if (it.fips && /^\d+$/.test(q) && it.fips.startsWith(q)) { score = 1; } else if (it.key.includes(' ' + q)) { score = 2; } else {
+        const all = ' ' + it.all;
+        if (words.length > 1 && words.every((w) => all.includes(' ' + w))) { score = 3; } else if (q.length > 2 && it.key.includes(q)) { score = 4; }
+      }
+      if (score >= 0) { out.push([score, it]); }
+    }
+    out.sort((a, b) => a[0] - b[0] || b[1].size - a[1].size || a[1].label.localeCompare(b[1].label));
+    return out.slice(0, 8).map((x) => x[1]);
+  }
+  const Q = { items: [], active: -1 };
+  function closeList() {
+    $('q-list').hidden = true;
+    $('q').setAttribute('aria-expanded', 'false');
+    $('q').removeAttribute('aria-activedescendant');
+    Q.active = -1;
+  }
+  function openList(text) {
+    Q.items = match(text);
+    Q.active = Q.items.length ? 0 : -1;
+    const ul = $('q-list');
+    ul.replaceChildren();
+    if (!norm(text)) { closeList(); return; }
+    Q.items.forEach((it, i) => {
+      const li = el('li');
+      li.id = 'q-opt-' + i;
+      li.setAttribute('role', 'option');
+      li.append(el('span', '', it.label), el('span', 'k', it.kind));
+      li.addEventListener('mousedown', (ev) => ev.preventDefault());
+      li.addEventListener('click', () => choose(i));
+      ul.appendChild(li);
+    });
+    if (!Q.items.length) {
+      const li = el('li', 'empty', 'No county or state matches');
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-disabled', 'true');
+      ul.appendChild(li);
+    }
+    ul.hidden = false;
+    $('q').setAttribute('aria-expanded', 'true');
+    mark();
+    announce(Q.items.length ? plural(Q.items.length, 'match', 'matches') + '. Use the arrow keys to choose.' : 'No county or state matches.');
+  }
+  function mark() {
+    const ul = $('q-list');
+    [...ul.children].forEach((li, i) => li.setAttribute('aria-selected', i === Q.active ? 'true' : 'false'));
+    if (Q.active >= 0) {
+      $('q').setAttribute('aria-activedescendant', 'q-opt-' + Q.active);
+      const li = $('q-opt-' + Q.active);
+      if (li && li.scrollIntoView) { li.scrollIntoView({ block: 'nearest' }); }
+    } else {
+      $('q').removeAttribute('aria-activedescendant');
+    }
+  }
+  function choose(i) {
+    const it = Q.items[i];
+    if (!it) { return; }
+    $('q').value = '';
+    closeList();
+    go({ ...it.r }, { push: true, focus: true });
+  }
+  function searchEvents() {
+    const q = $('q');
+    q.addEventListener('input', () => openList(q.value));
+    q.addEventListener('focus', () => { if (q.value) { openList(q.value); } });
+    q.addEventListener('blur', () => setTimeout(closeList, 120));
+    q.addEventListener('keydown', (ev) => {
+      const open = !$('q-list').hidden;
+      if (ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        if (!open) { openList(q.value); return; }
+        if (Q.items.length) { Q.active = (Q.active + 1) % Q.items.length; mark(); }
+      } else if (ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        if (Q.items.length) { Q.active = (Q.active - 1 + Q.items.length) % Q.items.length; mark(); }
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        if (!open) { openList(q.value); }
+        choose(Q.active >= 0 ? Q.active : 0);
+      } else if (ev.key === 'Escape') {
+        if (open) { ev.preventDefault(); closeList(); } else if (q.value) { ev.preventDefault(); q.value = ''; }
+      }
+    });
+    $('find').addEventListener('submit', (ev) => ev.preventDefault());
+  }
+
+  // ── Events ──
+  function bind() {
+    document.addEventListener('click', (ev) => {
+      const a = ev.target.closest ? ev.target.closest('a[data-nav]') : null;
+      if (!a || ev.defaultPrevented || ev.button > 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) { return; }
+      ev.preventDefault();
+      const href = a.getAttribute('href');
+      const r = href === './' ? { view: 'nation' } : parse(href.slice(href.indexOf('?')));
+      if (r.view === 'nation' && href !== './') { return; }
+      go(r, { push: true, focus: true, to: a.getAttribute('data-to') || '' });
+    });
+    $('skip').addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const h = $('about').hidden ? $('place') : $('about-title');
+      h.focus();
+    });
+    window.addEventListener('popstate', () => go(parse(location.search), { push: false, focus: true }));
+    $('measure').addEventListener('change', () => {
+      S.pick = $('measure').value;
+      const key = S.pick;
+      if (S.r.view === 'nation') {
+        setMeasure(key);
+        legend(key, nationScope());
+      } else {
+        tractMap(true);
+      }
+      setUrl(S.r, false);
+      announce('Map colored by ' + M[key].title.toLowerCase() + '.');
+    });
+    $('more').addEventListener('click', () => {
+      TB.shown = TB.rows.length;
+      renderBody();
+      // move focus to the table
+      $('tbody').closest('.scroll').focus();
+      announce('Showing all ' + n0(TB.rows.length) + ' rows.');
+    });
+    $('csv').addEventListener('click', () => {
+      const blob = new Blob(['\ufeff' + csvText()], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = TB.file;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      $('done').textContent = 'Downloaded ' + TB.file + ' with ' + plural(TB.rows.length, 'row', 'rows') + '.';
+    });
+    $('print').addEventListener('click', () => window.print());
+    $('copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(tsvText());
+        $('done').textContent = 'Copied ' + plural(TB.rows.length, 'row', 'rows') + ' as tab-separated text.';
+      } catch (err) {
+        $('done').textContent = 'The browser did not allow copying here. Select the table and copy it instead.';
+      }
+    });
+    $('copy-cite').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('cite').textContent);
+        $('cite-done').textContent = 'Citation copied.';
+      } catch (err) {
+        $('cite-done').textContent = 'The browser did not allow copying here. Select the citation and copy it instead.';
+      }
+    });
+    const before = () => {
+      root.classList.add('printing');
+      const where = location.origin && location.origin !== 'null' ? ' ' + location.href : '';
+      $('print-head').textContent = 'Printed from the Follow-Through Planner' + where + ' on ' +
+        new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '.';
+      if (TB.def) { renderBody(true); }
+      draw();
+    };
+    const after = () => {
+      root.classList.remove('printing');
+      if (TB.def) { renderBody(); }
+      draw();
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+  }
+
+  // ── Start ──
+  async function start() {
+    if (EMBED) { $('csv').hidden = true; $('print').hidden = true; $('copy').hidden = false; }
+    if (location.hash && !EMBED) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) { /* history not available */ }
+    }
+    let list;
+    let summary;
+    let nation;
+    try {
+      [list, summary, nation] = await Promise.all([
+        getJSON('data/counties.json'),
+        getJSON('data/summary.json').catch(() => null),
+        getJSON('geo/counties.json').catch(() => null)
+      ]);
+    } catch (err) {
+      status('The planner could not load its data. Check the connection, then reload the page.');
+      return;
+    }
+    S.list = list;
+    for (const c of list) {
+      S.byFips[c.c] = c;
+      (S.byState[c.st] = S.byState[c.st] || []).push(c);
+    }
+    S.summary = summary;
+    if (summary && summary.built) { S.built = summary.built; }
+    S.nation = nation ? decode(nation, 'counties') : null;
+    buildIndex();
+    mapEvents();
+    searchEvents();
+    bind();
+    const r = EMBED ? { view: 'nation' } : parse(location.search);
+    await go(r, { push: false, focus: false });
+  }
+  window.followThroughPlanner = { rows: () => (TB.def ? TB.rows.map((r) => Object.fromEntries(TB.def.cols.map((c) => [c.label, cellText(c, r)]))) : []) };
+  start();
+}
+</script>
+</body>
+</html>
